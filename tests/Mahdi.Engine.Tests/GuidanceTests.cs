@@ -43,6 +43,35 @@ public class GuidanceTests
     }
 
     [Test]
+    public void FeydRauthaSpecialIsAPlainMoveAndAttackWithHisLegion()
+    {
+        var game = TestGame.WithFeydRauthaOnBoard();
+
+        game.Execute(new EnterHarkonnenDie(DieFace.Leadership));
+        var guidance = Builder.Turn(game.State);
+        var texts = new[] { guidance.Headline }
+            .Concat(guidance.Steps.SelectMany(s => s.Details.Prepend(s.Text)))
+            .Concat(guidance.Notes)
+            .ToList();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(guidance.Title, Is.EqualTo("Leadership: Feyd-Rautha"));
+            Assert.That(guidance.Headline, Is.EqualTo("Move and attack with the Legion containing Feyd-Rautha."));
+            Assert.That(texts, Has.None.Contains("Surprise Attack"));
+            Assert.That(texts, Has.None.Contains("Move 2 different Legions"));
+            Assert.That(guidance.Steps[0].Text, Does.StartWith("Attack a Sietch with Feyd-Rautha's Legion"));
+            Assert.That(guidance.Steps[1].Text, Does.StartWith("Attack an Atreides Legion with Feyd-Rautha's Legion"));
+            Assert.That(guidance.Notes, Has.Some.Contains("card is spent"));
+            Assert.That(guidance.Notes, Has.Some.StartsWith("Combat Power:"));
+
+            // The regular Leadership Action stays available as the fallback, with its Surprise Attack.
+            Assert.That(guidance.Alternative!.Steps[0].Text, Does.Contain("Surprise Attack"));
+            Assert.That(guidance.Alternative.Steps[2].Text, Does.Contain("Move 2 different Legions"));
+        }
+    }
+
+    [Test]
     public void SpecialActionCarriesTheRegularActionAsAlternative()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);

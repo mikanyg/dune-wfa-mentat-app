@@ -46,6 +46,47 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
         Expect(ById("battle-title")).ToHaveTextAsync($"Battle · Round {round}");
 
     [Test]
+    public async Task FeydRauthasSpecialAttackIsNotASurpriseAttack()
+    {
+        await StartGameAsync(seed: 32, physicalDice: true);
+        await AdvanceToActionsAsync();
+
+        // Supremacy 6 brings Feyd-Rautha into play (the Target Sietch, Sihaya Ridge, stays); Deployment puts him on the board.
+        foreach (var sietch in new[] { "windgap", "hobars-gap" })
+        {
+            await Tap("open-sietch");
+            await Tap($"sietch-{sietch}");
+            await Tap("rank-3");
+            await Expect(ById("event-sheet")).ToHaveCountAsync(0);
+        }
+
+        await Expect(ById("supremacy")).ToHaveAttributeAsync("data-value", "6");
+        await Tap("face-Deployment");
+        await Tap("complete-turn");
+
+        await Tap("face-Leadership");
+        await Expect(ById("result-title")).ToHaveTextAsync("Leadership: Feyd-Rautha");
+        await Expect(ById("turn-guidance")).ToContainTextAsync("Attack a Sietch with Feyd-Rautha's Legion");
+        await Expect(ById("turn-guidance")).Not.ToContainTextAsync("Surprise Attack");
+
+        // The special: a plain attack, no +1 Hit.
+        await Tap("open-battle");
+        await Tap("battle-begin");
+        await ExpectRoundAsync(1);
+        await Expect(ById("battle-notes")).Not.ToContainTextAsync("Surprise Attack");
+        await Tap("battle-cancel");
+        await Tap("battle-close");
+
+        // The regular Leadership Action as the fallback is a Surprise Attack.
+        await Tap("special-toggle");
+        await Expect(ById("turn-guidance")).ToContainTextAsync("Surprise Attack");
+        await Tap("open-battle");
+        await Tap("battle-begin");
+        await ExpectRoundAsync(1);
+        await Expect(ById("battle-notes")).ToContainTextAsync("Surprise Attack");
+    }
+
+    [Test]
     public async Task HarkonnenAttackOnASietchOverThreeRoundsDestroysIt()
     {
         await OpenHarkonnenBattleAsync(seed: 31);

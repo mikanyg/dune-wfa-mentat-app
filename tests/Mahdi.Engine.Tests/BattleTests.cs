@@ -71,6 +71,49 @@ public class BattleTests
     }
 
     [Test]
+    public void FeydRauthasSpecialAttackIsNotASurpriseAttack()
+    {
+        var game = TestGame.WithFeydRauthaOnBoard();
+        game.Execute(new EnterHarkonnenDie(DieFace.Leadership));
+        Assert.That(game.State.Dice.Pending!.SpecialLeader, Is.EqualTo(LeaderId.FeydRautha));
+
+        game.Execute(new StartBattle(Attacker.Harkonnen, BattleTarget.AtreidesLegion));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(game.State.Battle!.SurpriseAttack, Is.False);
+            Assert.That(BattleGuidance.RoundNotes(game.State.Battle), Has.None.Contains("Surprise Attack"));
+        }
+    }
+
+    [Test]
+    public void TheRegularLeadershipFallbackFromFeydRauthasSpecialIsASurpriseAttack()
+    {
+        var game = TestGame.WithFeydRauthaOnBoard();
+        game.Execute(new EnterHarkonnenDie(DieFace.Leadership));
+
+        game.Execute(new StartBattle(Attacker.Harkonnen, BattleTarget.AtreidesLegion, SpecialUsed: false));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(game.State.Battle!.SurpriseAttack, Is.True);
+            Assert.That(BattleGuidance.RoundNotes(game.State.Battle), Has.Some.Contains("Surprise Attack"));
+        }
+    }
+
+    [Test]
+    public void TheSurpriseAttackIsRecordedAndSurvivesReplay()
+    {
+        var game = TestGame.WithFeydRauthaOnBoard();
+        game.Execute(new EnterHarkonnenDie(DieFace.Leadership));
+        game.Execute(new StartBattle(Attacker.Harkonnen, BattleTarget.AtreidesLegion));
+
+        var replayed = Game.FromSave(Content, game.ToSave());
+
+        Assert.That(replayed.State.Battle!.SurpriseAttack, Is.False);
+    }
+
+    [Test]
     public void RoundsAreCountedAndDiscardsSetTheNextDeck()
     {
         var game = DuringHarkonnenTurn();
