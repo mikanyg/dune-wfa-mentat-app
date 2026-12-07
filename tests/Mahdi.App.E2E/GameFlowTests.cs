@@ -94,7 +94,8 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
         await Tap("face-House");
         await Expect(ById("result-title")).ToHaveTextAsync("House: Baron Harkonnen");
         await Expect(ById("turn-guidance")).ToContainTextAsync("Replace 3 Regular Units");
-        await Expect(ById("turn-guidance")).Not.ToContainTextAsync("Ornithopter");
+        // Solo House Action applies both effects (rulebook p. 40): the Baron also places the Vehicles.
+        await Expect(ById("turn-guidance")).ToContainTextAsync("1 Harvester and 1 Ornithopter");
 
         await Tap("special-toggle");
         await Expect(ById("turn-guidance")).ToContainTextAsync("Replace 2 Regular Units");
