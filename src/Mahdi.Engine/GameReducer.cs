@@ -184,21 +184,55 @@ public static class GameReducer
         var next = state;
         foreach (var (id, leader) in state.Leaders.Where(l => l.Value.Status == LeaderStatus.InTank))
         {
-            var position = leader.TankPosition - 1;
-            if (position <= 0)
-            {
-                next = Notify(next with
-                {
-                    Leaders = next.Leaders.SetItem(id, new LeaderState(LeaderStatus.InReserve, false, 0)),
-                }, NoticeKind.Info, $"{content.Leader(id).Name} leaves the Regeneration Tank and is available again.");
-            }
-            else
-            {
-                next = next with { Leaders = next.Leaders.SetItem(id, leader with { TankPosition = position }) };
-            }
+            next = MoveRight(content, next, id, leader);
         }
 
         return next;
+    }
+
+    /// <summary>
+    /// Moves a Leader in the Regeneration Tank one space to the right; from the last space ("1") it leaves
+    /// the tank and is back in reserve with its card ready.
+    /// </summary>
+    private static GameState MoveRight(GameContent content, GameState state, LeaderId id, LeaderState leader)
+    {
+        var position = leader.TankPosition - 1;
+        if (position > 0)
+        {
+            return state with { Leaders = state.Leaders.SetItem(id, leader with { TankPosition = position }) };
+        }
+
+        return Notify(state with
+        {
+            Leaders = state.Leaders.SetItem(id, new LeaderState(LeaderStatus.InReserve, false, 0)),
+        }, NoticeKind.Info, $"{content.Leader(id).Name} leaves the Regeneration Tank and is available again.");
+    }
+
+    /// <summary>
+    /// Makes room on a Regeneration Tank space (rulebook p. 27 note): a Leader on it is bumped one space to
+    /// the right, first bumping the Leader on the next space if there is one, so bumps cascade only through
+    /// contiguous occupied spaces. A Leader bumped off the last space leaves the tank as if it had moved
+    /// normally. Several Leaders killed in one battle arrive as separate events, in list order, so a Leader
+    /// is only bumped by Leaders placed after it.
+    /// </summary>
+    private static GameState MakeRoomInTank(GameContent content, GameState state, int position)
+    {
+        if (position <= 0)
+        {
+            return state;
+        }
+
+        var occupant = state.Leaders.FirstOrDefault(l => l.Value.Status == LeaderStatus.InTank && l.Value.TankPosition == position);
+        if (occupant.Value is null)
+        {
+            return state;
+        }
+
+        var next = MakeRoomInTank(content, state, position - 1);
+        next = MoveRight(content, next, occupant.Key, occupant.Value);
+        return next.Leaders[occupant.Key].Status == LeaderStatus.InTank
+            ? Notify(next, NoticeKind.Info, $"{content.Leader(occupant.Key).Name} is bumped one space to the right in the Regeneration Tank.")
+            : next; // MoveRight already announced that it left the tank.
     }
 
     private static GameState ApplySpice(GameContent content, GameState state, SpiceResult result)
@@ -394,11 +428,16 @@ public static class GameReducer
         _ => settlement.ToString(),
     };
 
-    private static GameState KillLeader(GameContent content, GameState state, LeaderId id) =>
-        Notify(state with
+    private static GameState KillLeader(GameContent content, GameState state, LeaderId id)
+    {
+        // The tank placement is derived here rather than recorded in LeaderKilled: it depends only on the
+        // state, so replaying an old save gives the corrected (bumped) tank, never a random outcome.
+        var next = MakeRoomInTank(content, state, TankStart);
+        return Notify(next with
         {
-            Leaders = state.Leaders.SetItem(id, new LeaderState(LeaderStatus.InTank, true, TankStart)),
+            Leaders = next.Leaders.SetItem(id, new LeaderState(LeaderStatus.InTank, true, TankStart)),
         }, NoticeKind.Info, $"{content.Leader(id).Name} goes to the Regeneration Tank (Start space).");
+    }
 
     private static GameState RemoveLeader(GameContent content, GameState state, LeaderId id)
     {
