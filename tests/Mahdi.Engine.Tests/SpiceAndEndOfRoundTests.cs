@@ -16,15 +16,17 @@ public class SpiceAndEndOfRoundTests
         game.Execute(new SetImperiumMarker(ImperiumPower.SpacingGuild, 4));
         Assert.That(game.State.Imperium[ImperiumPower.SpacingGuild], Is.EqualTo(4));
 
-        // 5 spice: keep the Guild (lowest) and CHOAM, then raise the Guild with the last 1. Landsraad drops.
+        // 5 spice: keep the Guild (lowest, at its corrected step) and CHOAM. The Landsraad drops, so nothing is
+        // raised and the last 1 goes to the Reserve.
         game.Execute(new HarvestSpice(DesertHarvesters: 5, DeepDesertHarvesters: 0));
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(game.State.Imperium[ImperiumPower.SpacingGuild], Is.EqualTo(5));
+            Assert.That(game.State.Imperium[ImperiumPower.SpacingGuild], Is.EqualTo(4));
             Assert.That(game.State.Imperium[ImperiumPower.Choam], Is.EqualTo(5));
             Assert.That(game.State.Imperium[ImperiumPower.Landsraad], Is.EqualTo(4));
             Assert.That(game.State.ActiveBans, Is.EquivalentTo(new[] { ImperiumPower.Landsraad }));
+            Assert.That(game.State.SpiceReserve, Is.EqualTo(1));
         }
     }
 

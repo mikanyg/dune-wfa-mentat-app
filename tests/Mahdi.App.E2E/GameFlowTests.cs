@@ -552,13 +552,14 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
         await Expect(ById("spend-reserve")).ToHaveAttributeAsync("data-value", "1");
 
         // A card lowered the Spacing Guild marker during the round: correct it, and the spending follows.
+        // The Landsraad still drops, so nothing is raised and the last spice stays in the Reserve.
         await Tap("marker-SpacingGuild-4");
         await Expect(ById("marker-SpacingGuild")).ToHaveAttributeAsync("data-value", "4");
         await Expect(ById("marker-SpacingGuild-4")).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(ById("marker-changed-SpacingGuild")).ToBeVisibleAsync();
-        await Expect(ById("spend-SpacingGuild")).ToHaveAttributeAsync("data-change", "Raised");
-        await Expect(ById("spend-SpacingGuild")).ToHaveAttributeAsync("data-value", "5");
-        await Expect(ById("spend-reserve")).ToHaveAttributeAsync("data-value", "0");
+        await Expect(ById("spend-SpacingGuild")).ToHaveAttributeAsync("data-change", "Kept");
+        await Expect(ById("spend-SpacingGuild")).ToHaveAttributeAsync("data-value", "4");
+        await Expect(ById("spend-reserve")).ToHaveAttributeAsync("data-value", "1");
 
         await ById("spice-rules").Locator("summary").ClickAsync();
         await Expect(ById("spice-rules")).ToContainTextAsync("lowest first");
@@ -569,7 +570,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
         await Tap("harvest-spice");
         await ExpectPhaseAsync("EndOfRound");
         await Expect(ById("spice-panel")).ToHaveCountAsync(0);
-        await Expect(ById("spice-summary")).ToHaveTextAsync("Spice: Spacing Guild raised · Landsraad dropped · Landsraad Ban active");
+        await Expect(ById("spice-summary")).ToHaveTextAsync("Spice: Landsraad dropped · Landsraad Ban active · Reserve 1");
         await Expect(ById("important-step")).ToContainTextAsync("Advance the Harkonnen Supremacy marker 1 step on the board: from 0 to 1");
         await Expect(ById("end-guidance")).ToContainTextAsync("Thufir Hawat enters play");
         await Expect(ById("confirm-phase")).ToBeInViewportAsync();
