@@ -65,6 +65,7 @@ public sealed class GuidanceBuilder(GameContent content)
         var steps = ImmutableArray.CreateBuilder<GuidanceStep>();
         steps.Add(new($"Harvesting Sector card: {HarvestSectorName(state)}."));
         steps.Add(new($"Target Sietch card: {TargetLabel(state)}."));
+        steps.Add(new("Atreides: draw 1 House Atreides and 1 Fremen Ally Planning card into your hand."));
         steps.Add(new("Draw and reveal 2 Prescience cards (not 3)."));
         steps.Add(new(
             $"Add 1 House Harkonnen and 1 Corrino Ally Planning card facedown to the Reinforcements deck (now {state.Reinforcements})."));
@@ -73,7 +74,7 @@ public sealed class GuidanceBuilder(GameContent content)
             ? ImmutableArray<string>.Empty
             : [$"Discarded while drawing the Target: {string.Join(", ", state.Tactical.Discard.Select(id => content.Card(id).Sietch))} (same Sector or Sietch destroyed)."];
 
-        return new Guidance($"Round {state.Round}", "Start of the round", null, steps.ToImmutable(), notes, "Rulebook p. 37");
+        return new Guidance($"Round {state.Round}", "Start of the round", null, steps.ToImmutable(), notes, "Rulebook pp. 15 and 37");
     }
 
     public Guidance VehiclePlacement(GameState state)
