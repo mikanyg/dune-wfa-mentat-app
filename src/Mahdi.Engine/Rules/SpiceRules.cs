@@ -6,7 +6,7 @@ namespace Mahdi.Engine.Rules;
 /// <summary>
 /// Solo Spice Harvesting (rulebook p. 38): spend all spice, including the Reserve, first to keep every
 /// Imperium marker from dropping (lowest first; a marker on the bottom step cannot drop, so it is not kept),
-/// then to raise the lowest ones. With all markers on the
+/// then, only when every marker that could drop is kept, to raise the lowest ones. With all markers on the
 /// top step and 7+ spice, the excess scores 1 Supremacy instead. No Stockpiling; Reserve only for spice
 /// that cannot be spent.
 /// </summary>
@@ -39,9 +39,14 @@ public static class SpiceRules
             available -= KeepCost;
         }
 
-        // Raise the lowermost markers in order: a kept marker costs the difference, a bottom-step marker (not kept)
-        // the full raise. Strictly lowest first: when the lowermost cannot be raised, the rest goes to the Reserve.
-        var raisable = order.Where(p => imperium[p] < content.TopStep && (spent[p] == KeepCost || imperium[p] == content.BottomStep));
+        // Only spice beyond what keeps ALL the markers that could drop raises markers (p. 38); otherwise the rest
+        // goes to the Reserve. Raise the lowermost markers in order: a kept marker costs the difference, a
+        // bottom-step marker (not kept) the full raise. Strictly lowest first: when the lowermost cannot be
+        // raised, the rest goes to the Reserve.
+        var allKept = order.All(p => imperium[p] == content.BottomStep || spent[p] == KeepCost);
+        var raisable = allKept
+            ? order.Where(p => imperium[p] < content.TopStep && (spent[p] == KeepCost || imperium[p] == content.BottomStep))
+            : [];
         foreach (var power in raisable)
         {
             var cost = RaiseCost - spent[power];
