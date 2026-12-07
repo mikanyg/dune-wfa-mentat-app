@@ -124,4 +124,95 @@ public class SpiceRulesTests
             Assert.That(Marker(result, ImperiumPower.Choam).To, Is.EqualTo(1));
         }
     }
+
+    [Test]
+    public void ABottomMarkerIsNotKeptSoBothHigherMarkersAre()
+    {
+        // 1, 3, 3 with 4 spice: keeping the bottom marker would protect nothing and let a marker at 3 drop.
+        var result = SpiceRules.Resolve(Content, Markers(1, 3, 3), 0, 4);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Marker(result, ImperiumPower.Choam).Change, Is.EqualTo(MarkerChange.StayedAtBottom));
+            Assert.That(Marker(result, ImperiumPower.Choam).Spent, Is.Zero);
+            Assert.That(Marker(result, ImperiumPower.SpacingGuild).Change, Is.EqualTo(MarkerChange.Kept));
+            Assert.That(Marker(result, ImperiumPower.Landsraad).Change, Is.EqualTo(MarkerChange.Kept));
+            Assert.That(result.NewReserve, Is.Zero);
+            Assert.That(result.Wasted, Is.Zero);
+        }
+    }
+
+    [Test]
+    public void SpiceLeftAfterKeepingThatCannotRaiseABottomMarkerGoesToTheReserve()
+    {
+        var result = SpiceRules.Resolve(Content, Markers(1, 3, 3), 0, 5);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Marker(result, ImperiumPower.Choam).Change, Is.EqualTo(MarkerChange.StayedAtBottom));
+            Assert.That(Marker(result, ImperiumPower.SpacingGuild).Change, Is.EqualTo(MarkerChange.Kept));
+            Assert.That(Marker(result, ImperiumPower.Landsraad).Change, Is.EqualTo(MarkerChange.Kept));
+            Assert.That(result.NewReserve, Is.EqualTo(1));
+            Assert.That(result.Wasted, Is.Zero);
+        }
+    }
+
+    [Test]
+    public void ExcessSpiceRaisesABottomMarkerForTheFullCost()
+    {
+        var result = SpiceRules.Resolve(Content, Markers(1, 3, 3), 0, 7);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Marker(result, ImperiumPower.Choam).Change, Is.EqualTo(MarkerChange.Raised));
+            Assert.That(Marker(result, ImperiumPower.Choam).Spent, Is.EqualTo(SpiceRules.RaiseCost));
+            Assert.That(Marker(result, ImperiumPower.Choam).To, Is.EqualTo(2));
+            Assert.That(Marker(result, ImperiumPower.SpacingGuild).Change, Is.EqualTo(MarkerChange.Kept));
+            Assert.That(Marker(result, ImperiumPower.Landsraad).Change, Is.EqualTo(MarkerChange.Kept));
+            Assert.That(result.NewReserve, Is.Zero);
+        }
+    }
+
+    [Test]
+    public void TwoBottomMarkersLeaveTheSpiceForTheMarkerThatCanDrop()
+    {
+        var result = SpiceRules.Resolve(Content, Markers(1, 1, 3), 0, 2);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Marker(result, ImperiumPower.Choam).Change, Is.EqualTo(MarkerChange.StayedAtBottom));
+            Assert.That(Marker(result, ImperiumPower.SpacingGuild).Change, Is.EqualTo(MarkerChange.StayedAtBottom));
+            Assert.That(Marker(result, ImperiumPower.Landsraad).Change, Is.EqualTo(MarkerChange.Kept));
+        }
+    }
+
+    [Test]
+    public void KeepingSkipsTheBottomMarkerAndStartsFromTheLowestThatCanDrop()
+    {
+        var result = SpiceRules.Resolve(Content, Markers(1, 2, 3), 0, 2);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Marker(result, ImperiumPower.Choam).Change, Is.EqualTo(MarkerChange.StayedAtBottom));
+            Assert.That(Marker(result, ImperiumPower.SpacingGuild).Change, Is.EqualTo(MarkerChange.Kept));
+            Assert.That(Marker(result, ImperiumPower.Landsraad).Change, Is.EqualTo(MarkerChange.Dropped));
+            Assert.That(Marker(result, ImperiumPower.Landsraad).To, Is.EqualTo(2));
+        }
+    }
+
+    [Test]
+    public void TiedBottomMarkersAreRaisedInImperiumOrder()
+    {
+        // 1, 1, 3 with 7 spice: keep the Landsraad (2), raise CHOAM (3), and the 2 left cannot raise the Guild.
+        var result = SpiceRules.Resolve(Content, Markers(1, 1, 3), 0, 7);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Marker(result, ImperiumPower.Choam).Change, Is.EqualTo(MarkerChange.Raised));
+            Assert.That(Marker(result, ImperiumPower.SpacingGuild).Change, Is.EqualTo(MarkerChange.StayedAtBottom));
+            Assert.That(Marker(result, ImperiumPower.Landsraad).Change, Is.EqualTo(MarkerChange.Kept));
+            Assert.That(result.NewReserve, Is.EqualTo(1));
+            Assert.That(result.Wasted, Is.EqualTo(1));
+        }
+    }
 }
