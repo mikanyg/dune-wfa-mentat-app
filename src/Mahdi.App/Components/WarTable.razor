@@ -9,6 +9,7 @@
     @if (State.Dice.Pending is { } turn)
     {
         var guidance = Session.Guidance.Turn(State);
+        var useRegular = Session.UseRegularAction;
         var shown = useRegular && guidance.Alternative is not null ? guidance.Alternative : guidance;
 
         <p class="turn-label">Harkonnen turn @(State.Dice.TurnsTaken + 1)</p>
@@ -51,7 +52,7 @@
             @if (guidance.Alternative is not null)
             {
                 <button type="button" class="btn btn-ghost btn-small special-toggle" data-testid="special-toggle"
-                        @onclick="() => useRegular = !useRegular">
+                        @onclick="() => Session.SetUseRegularAction(!useRegular)">
                     @(useRegular ? "Use the Leader's special action instead" : "Special action not possible? Show the regular action")
                 </button>
             }
@@ -91,20 +92,18 @@
 </div>
 
 @code {
-    private bool useRegular;
-
     [Parameter, EditorRequired]
     public GameState State { get; set; } = default!;
 
     private void Roll()
     {
-        useRegular = false;
+        Session.SetUseRegularAction(false);
         Session.Execute(new RollHarkonnenDie());
     }
 
     private void Pick(DieFace face)
     {
-        useRegular = false;
+        Session.SetUseRegularAction(false);
         Session.Execute(new EnterHarkonnenDie(face));
     }
 
@@ -118,8 +117,8 @@
 
     private void Complete()
     {
-        var specialUsed = !useRegular;
-        useRegular = false;
+        var specialUsed = !Session.UseRegularAction;
+        Session.SetUseRegularAction(false);
         Session.Execute(new CompleteHarkonnenTurn(specialUsed));
     }
 }

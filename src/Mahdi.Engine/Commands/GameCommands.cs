@@ -72,11 +72,16 @@ public sealed record PlayHawatsScheming : GameCommand;
 
 public sealed record DeclareAtreidesVictory : GameCommand;
 
+/// <param name="SpecialUsed">
+/// The pending Harkonnen turn uses its Named Leader's special action (false when the player fell back to the
+/// regular Action). Only the regular Leadership Action makes a Surprise Attack.
+/// </param>
 public sealed record StartBattle(
     Attacker Attacker,
     BattleTarget Target,
     string? SietchCardId = null,
-    SettlementKind? Settlement = null) : GameCommand;
+    SettlementKind? Settlement = null,
+    bool SpecialUsed = true) : GameCommand;
 
 /// <summary>The current Combat round is over and the battle continues.</summary>
 /// <param name="Discard">Reinforcements cards the Harkonnens discarded this round for Combat dice.</param>

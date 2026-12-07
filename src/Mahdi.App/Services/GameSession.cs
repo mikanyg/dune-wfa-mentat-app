@@ -29,7 +29,22 @@ public sealed class GameSession(GameStore store)
     /// <summary>The message of the last rejected command, shown until the next successful one.</summary>
     public string? LastError { get; private set; }
 
+    /// <summary>
+    /// The player chose the regular Action because the Named Leader's special action of the pending Harkonnen turn
+    /// is not possible. Not saved: it only decides what the War Table shows and whether a battle is a Surprise Attack.
+    /// </summary>
+    public bool UseRegularAction { get; private set; }
+
     public event Action? Changed;
+
+    public void SetUseRegularAction(bool value)
+    {
+        if (UseRegularAction != value)
+        {
+            UseRegularAction = value;
+            Changed?.Invoke();
+        }
+    }
 
     /// <summary>Restores the saved game once per app start.</summary>
     public Task EnsureLoadedAsync() => loading ??= LoadAsync();
@@ -38,6 +53,7 @@ public sealed class GameSession(GameStore store)
     {
         Game = new Game(Content, mode, seed);
         LastError = null;
+        UseRegularAction = false;
         Persist();
         Changed?.Invoke();
     }
