@@ -134,6 +134,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
         await Expect(ById("card-picker")).ToHaveCountAsync(0);
         await Expect(ById("target-card")).ToContainTextAsync("Gara Kulon");
         await Expect(ById("round-guidance")).ToContainTextAsync("Bight-of-the-Cliff");
+        await Expect(ById("round-guidance")).ToContainTextAsync("1 House Atreides and 1 Fremen Ally Planning card into your hand");
         await Tap("confirm-phase");
         await ExpectPhaseAsync("VehiclePlacement");
         await Tap("confirm-phase");
