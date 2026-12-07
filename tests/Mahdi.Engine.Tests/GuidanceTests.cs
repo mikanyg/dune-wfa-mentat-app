@@ -87,6 +87,25 @@ public class GuidanceTests
     }
 
     [Test]
+    public void RoundStartHasTheAtreidesDrawThePlanningCardsBeforeThePrescienceCards()
+    {
+        var game = TestGame.New();
+        game.Execute(new CompleteSetup());
+
+        var guidance = Builder.RoundStart(game.State);
+        var steps = guidance.Steps.Select(s => s.Text).ToList();
+        var draw = steps.FindIndex(s => s.Contains("1 House Atreides and 1 Fremen Ally Planning card into your hand"));
+        var prescience = steps.FindIndex(s => s.Contains("2 Prescience cards"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(draw, Is.GreaterThanOrEqualTo(0));
+            Assert.That(prescience, Is.GreaterThan(draw));
+            Assert.That(guidance.RuleReference, Does.Contain("15").And.Contain("37"));
+        }
+    }
+
+    [Test]
     public void VehiclePlacementUsesTheActiveRow()
     {
         var game = TestGame.New();
