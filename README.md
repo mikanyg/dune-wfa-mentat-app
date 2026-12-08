@@ -29,10 +29,10 @@ The rulebook PDFs and component photos used to build the content data are kept l
 
 ## Run locally
 
-Requires the .NET 10 SDK.
+Requires the .NET 11 SDK.
 
 ```pwsh
-dotnet run --project src/Mahdi.App
+dotnet run --project src/Mahdi.App   # Blazor Gateway dev host, http://localhost:5275
 ```
 
 ## Tests
@@ -43,11 +43,11 @@ dotnet test tests/Mahdi.Engine.Tests
 
 # End-to-end tests (first time: install WebKit for Playwright)
 dotnet build tests/Mahdi.App.E2E
-pwsh tests/Mahdi.App.E2E/bin/Debug/net10.0/playwright.ps1 install webkit
+pwsh tests/Mahdi.App.E2E/bin/Debug/net11.0/playwright.ps1 install webkit
 dotnet test tests/Mahdi.App.E2E
 ```
 
-The E2E fixture publishes the app with the `Test` environment and serves it locally. In that environment `new?seed=<n>` starts a reproducible game; production builds ignore the seed. Screenshots per device are written to `tests/Mahdi.App.E2E/bin/<config>/net10.0/screenshots`. Set `MAHDI_E2E_SITE` to an already published `wwwroot` folder to skip the publish step.
+The E2E fixture publishes the app with the `Test` environment and serves it locally. In that environment `new?seed=<n>` starts a reproducible game; production builds ignore the seed. Screenshots per device are written to `tests/Mahdi.App.E2E/bin/<config>/net11.0/screenshots`. Set `MAHDI_E2E_SITE` to an already published `wwwroot` folder to skip the publish step.
 
 ## Deploy to Azure Static Web Apps
 
