@@ -7,7 +7,7 @@ public class CombatPowerHelpTests
     private static CombatPowerHelp Help => CombatPowerHelp.Rules;
 
     [Test]
-    public void CountingFollowsTheRulebook()
+    public void Counting_UnitsTokensAndLeaders_FollowTheRulebook()
     {
         using (Assert.EnterMultipleScope())
         {
@@ -18,14 +18,14 @@ public class CombatPowerHelpTests
     }
 
     [Test]
-    public void WorkedExampleAddsUp()
+    public void ExampleTotal_WorkedExample_AddsUpToSeven()
     {
         // 3 Regular + 1 Elite + 1 Deployment token + 1 Bashar = 3 + 1 + 2 + 1.
         Assert.That(Help.ExampleTotal, Is.EqualTo(7));
     }
 
     [Test]
-    public void TieValuesRankTheUnits()
+    public void TieValues_EachUnitKind_RankTheUnits()
     {
         var points = Help.TieValues.ToDictionary(r => r.Label, r => r.Points);
 
@@ -40,7 +40,7 @@ public class CombatPowerHelpTests
     }
 
     [Test]
-    public void NotesCoverRankAndTheHalfRule()
+    public void Notes_CombatPowerHelp_CoverRankTheHalfRuleAndPage39()
     {
         using (Assert.EnterMultipleScope())
         {

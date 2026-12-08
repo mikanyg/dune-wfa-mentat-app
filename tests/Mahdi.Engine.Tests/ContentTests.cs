@@ -7,7 +7,7 @@ public class ContentTests
     private static GameContent Content => TestGame.Content;
 
     [Test]
-    public void HarkonnenDieHasStrategyOnTwoFaces()
+    public void Dice_HarkonnenDie_HasStrategyOnTwoFaces()
     {
         Assert.That(Content.Dice.Faces, Has.Length.EqualTo(6));
         using (Assert.EnterMultipleScope())
@@ -23,13 +23,13 @@ public class ContentTests
     [TestCase(3, 2, 5, 3, 1)]
     [TestCase(2, 3, 5, 4, 2)]
     [TestCase(1, 4, 6, 4, 2)]
-    public void SpiceMustFlowRowsMatchTheBoard(int step, int setAside, int harvesters, int ornithopters, int carryalls)
+    public void RowForStep_EachImperiumStep_MatchesTheBoard(int step, int setAside, int harvesters, int ornithopters, int carryalls)
     {
         Assert.That(Content.RowForStep(step), Is.EqualTo(new SpiceMustFlowRow(step, setAside, harvesters, ornithopters, carryalls)));
     }
 
     [Test]
-    public void TacticalDeckHasEightCardsWithTwoCentral()
+    public void TacticalCards_FullDeck_HasEightCardsWithTwoCentral()
     {
         Assert.That(Content.TacticalCards, Has.Length.EqualTo(8));
         using (Assert.EnterMultipleScope())
@@ -40,7 +40,7 @@ public class ContentTests
     }
 
     [Test]
-    public void EveryTacticalCardPinLiesInItsOwnSectorOnTheMap()
+    public void TacticalCardPin_EveryCard_LiesInItsOwnSectorOnTheMap()
     {
         using (Assert.EnterMultipleScope())
         {
@@ -59,11 +59,11 @@ public class ContentTests
     [TestCase(60, 45, Sector.Central)]
     [TestCase(60, 19, Sector.Central)]
     [TestCase(60, 18, Sector.NorthEast)]
-    public void BoardMapFindsTheSectorOfAPoint(int x, int y, Sector expected) =>
+    public void SectorAt_MapPoint_FindsTheSector(int x, int y, Sector expected) =>
         Assert.That(BoardMap.SectorAt(new MapPoint(x, y)), Is.EqualTo(expected));
 
     [Test]
-    public void EveryLeaderFaceIsUniqueAmongLeadersInPlayAtTheSameTime()
+    public void LeaderFaces_LeadersInPlayAtTheSameTime_AreUnique()
     {
         // Feyd replaces Rabban and Mohiam replaces Hawat, so one die result never has two candidates.
         var atStart = Content.Leaders.Where(l => l.Entry == LeaderEntry.AtStart).Select(l => l.Face);

@@ -11,7 +11,7 @@ public class GuidanceTests
     private static GuidanceBuilder Builder => new(TestGame.Content);
 
     [Test]
-    public void FallbackChainNamesTheTargetSietch()
+    public void Turn_StrategyResult_FallbackChainNamesTheTargetSietch()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         var target = TestGame.Content.Card(game.State.Tactical.TargetCardId!).Sietch;
@@ -28,7 +28,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void LeadershipRequiresALeader()
+    public void Turn_LeadershipResult_RequiresALegionWithALeader()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
@@ -43,7 +43,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void FeydRauthaSpecialIsAPlainMoveAndAttackWithHisLegion()
+    public void Turn_FeydRauthaSpecial_IsAPlainMoveAndAttackWithHisLegion()
     {
         var game = TestGame.WithFeydRauthaOnBoard();
 
@@ -72,7 +72,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void SpecialActionCarriesTheRegularActionAsAlternative()
+    public void Turn_BaronHouseSpecial_CarriesTheRegularActionAsAlternative()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
@@ -89,7 +89,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void BaronSpecialUpgradesTheTopHouseEffectAndStillPlacesVehicles()
+    public void Turn_BaronHouseSpecial_UpgradesTheTopEffectAndStillPlacesVehicles()
     {
         // Rulebook p. 40: the solo House Action applies both effects, top one first.
         var game = TestGame.InActionResolution(DiceMode.Physical);
@@ -109,7 +109,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void MentatNamesTheDeckOrder()
+    public void Turn_MentatResultWithCorrinoNext_NamesTheDeckOrder()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         game.Execute(new SetNextDeck(PlanningDeck.Corrino));
@@ -120,7 +120,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void RoundStartHasTheAtreidesDrawThePlanningCardsBeforeThePrescienceCards()
+    public void RoundStart_FirstRound_AtreidesDrawPlanningCardsBeforePrescienceCards()
     {
         var game = TestGame.New();
         game.Execute(new CompleteSetup());
@@ -139,7 +139,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void VehiclePlacementUsesTheActiveRow()
+    public void VehiclePlacement_FirstRound_UsesTheActiveRow()
     {
         var game = TestGame.New();
         game.Execute(new CompleteSetup());
@@ -151,7 +151,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void ActiveBansAppearInTheNotes()
+    public void Turn_ChoamBanActive_BanAppearsInTheNotes()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         TestGame.SpendAllDice(game);
@@ -168,7 +168,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void SetupListsTheLeadersInPlayAtTheStart()
+    public void Setup_NewGame_ListsTheLeadersInPlayAtTheStart()
     {
         var guidance = GuidanceBuilder.Setup();
 
@@ -180,7 +180,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void DesertHazardsCoverWormsignsSandwormsAndCoriolisStorms()
+    public void DesertHazards_WithoutGameState_CoverWormsignsSandwormsAndCoriolisStorms()
     {
         var guidance = Builder.DesertHazards(null);
 
@@ -199,7 +199,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void DesertHazardsNameThisRoundsHarvestingSectorAndCarryalls()
+    public void DesertHazards_DuringARound_NameTheHarvestingSectorAndCarryalls()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         TestGame.SpendAllDice(game);
@@ -214,7 +214,7 @@ public class GuidanceTests
     }
 
     [Test]
-    public void CombatCountsReinforcementsOrReportsTheLandsraadBan()
+    public void Combat_ReinforcementsOrLandsraadBan_CountsTheDiceOrReportsTheBan()
     {
         var game = TestGame.InActionResolution();
         Assert.That(GuidanceBuilder.Combat(game.State).Headline, Does.Contain("6 Combat dice (2 available)"));

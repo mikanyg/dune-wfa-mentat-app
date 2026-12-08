@@ -9,7 +9,7 @@ public class DiceRulesTests
 
     // Face indexes on the die: 0 Leadership, 1 Strategy, 2 Strategy, 3 Deployment, 4 Mentat, 5 House.
     [Test]
-    public void ResultIsBlockedOnlyWhenThreeSpentDiceShowIt()
+    public void IsBlocked_TwoOrThreeSpentDiceShowTheFace_BlockedOnlyAtThree()
     {
         var dice = new DiceState { UsedFaces = [DieFace.Strategy, DieFace.Strategy] };
         Assert.That(DiceRules.IsBlocked(Content, dice, DieFace.Strategy), Is.False);
@@ -19,7 +19,7 @@ public class DiceRulesTests
     }
 
     [Test]
-    public void RollRerollsBlockedResults()
+    public void Roll_BlockedResults_RerollsThem()
     {
         var dice = new DiceState { UsedFaces = [DieFace.Strategy, DieFace.Strategy, DieFace.Strategy] };
 
@@ -33,7 +33,7 @@ public class DiceRulesTests
     }
 
     [Test]
-    public void RollWithoutBlocksTakesTheFirstResult()
+    public void Roll_NoBlockedFaces_TakesTheFirstResult()
     {
         var (face, rerolled) = DiceRules.Roll(Content, new DiceState(), new ScriptedRandom(5));
 
@@ -49,7 +49,7 @@ public class DiceRulesTests
     [TestCase(DieFace.House, 2, false)]
     [TestCase(DieFace.Strategy, 2, true)]
     [TestCase(DieFace.Strategy, 3, false)]
-    public void TruthtranceLimitsFollowTheSoloText(DieFace face, int spent, bool allowed)
+    public void CanChooseWithTruthtrance_SpentDiceOfTheFace_FollowsTheSoloText(DieFace face, int spent, bool allowed)
     {
         var dice = new DiceState { UsedFaces = [.. Enumerable.Repeat(face, spent)] };
 

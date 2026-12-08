@@ -21,7 +21,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void TheRoundStartsWithoutCardsUntilThePlayerEntersThem()
+    public void CompleteSetup_PlayerDriven_RoundStartsWithoutCardsUntilThePlayerEntersThem()
     {
         var game = AtRoundStart();
 
@@ -37,7 +37,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void EnteredCardsBecomeTheHarvestingSectorAndTarget()
+    public void EnterCards_HarvestThenTarget_BecomeTheHarvestingSectorAndTarget()
     {
         var game = AtRoundStart();
 
@@ -58,7 +58,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void ATargetCardInTheHarvestingSectorIsDiscarded()
+    public void EnterTargetCard_InTheHarvestingSector_IsDiscarded()
     {
         var game = AtRoundStart();
         game.Execute(new EnterHarvestCard("rock-outcroppings"));
@@ -84,7 +84,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void EnteringTheHarvestingCardAgainStartsTheDrawOver()
+    public void EnterHarvestCard_AfterTheTargetCards_StartsTheDrawOver()
     {
         var game = AtRoundStart();
         game.Execute(new EnterHarvestCard("rock-outcroppings"));
@@ -102,7 +102,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void ADestroyedTargetIsDiscardedAndThePlayerDrawsANewOne()
+    public void DestroySietch_PlayerDrivenTarget_DiscardedAndThePlayerDrawsANewOne()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         var target = game.State.Tactical.TargetCardId!;
@@ -134,7 +134,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void WithNoEligibleCardLeftTheRoundGoesOnWithoutATarget()
+    public void DestroySietch_NoEligibleCardLeft_RoundGoesOnWithoutATarget()
     {
         // Harvest Central (Windgap): Hobars Gap shares the Sector. Destroy every Outer Sietch but Habbanya Ridge,
         // make it the Target and destroy it too: no eligible card is left.
@@ -160,7 +160,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void SwitchingToAppDrivenDrawsTheMissingCards()
+    public void ChangeDiceMode_ToAppDrivenWithoutCards_DrawsTheMissingCards()
     {
         var game = AtRoundStart();
 
@@ -179,7 +179,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void AppDrivenGamesRejectEnteredCards()
+    public void EnterCards_AppDrivenGame_Rejected()
     {
         var game = TestGame.New(DiceMode.AppRolls);
         game.Execute(new CompleteSetup());
@@ -192,7 +192,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void EndOfRoundAsksThePlayerToShuffleTheCards()
+    public void EndOfRound_PlayerDriven_AsksThePlayerToShuffleTheCards()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         TestGame.SpendAllDice(game);
@@ -207,7 +207,7 @@ public class PlayerDrivenTests
     }
 
     [Test]
-    public void EnteredCardsSurviveSaveAndReplay()
+    public void FromSave_EnteredCards_SurviveSaveAndReplay()
     {
         var game = AtRoundStart();
         game.Execute(new EnterHarvestCard("rock-outcroppings"));

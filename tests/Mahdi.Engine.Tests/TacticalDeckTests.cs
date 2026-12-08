@@ -13,7 +13,7 @@ public class TacticalDeckTests
     private static GameState Fresh() => GameReducer.Initial(Content, DiceMode.AppRolls);
 
     [Test]
-    public void TargetIsNeverInTheHarvestingSector([Range(0, 40)] int seed)
+    public void DrawRound_AnySeed_TargetIsNeverInTheHarvestingSector([Range(0, 40)] int seed)
     {
         var round = TacticalDeck.DrawRound(Content, Fresh(), new SeededRandomSource(seed, 0), 1);
 
@@ -26,7 +26,7 @@ public class TacticalDeckTests
     }
 
     [Test]
-    public void SameSectorCardIsDiscardedAndRedrawn()
+    public void DrawRound_TargetInTheHarvestingSector_DiscardedAndRedrawn()
     {
         // Deck order by index: rock-outcroppings (NW) is harvest, then bight-of-the-cliff (NW) is rejected.
         var round = TacticalDeck.DrawRound(Content, Fresh(), new ScriptedRandom(0, 0, 0), 1);
@@ -40,7 +40,7 @@ public class TacticalDeckTests
     }
 
     [Test]
-    public void DestroyedSietchIsNeverTheTarget()
+    public void DrawRound_DestroyedSietchDrawn_IsNeverTheTarget()
     {
         var state = Fresh() with
         {
@@ -57,7 +57,7 @@ public class TacticalDeckTests
     }
 
     [Test]
-    public void NoTargetWhenEverySietchOutsideTheHarvestingSectorIsDestroyed()
+    public void DrawRound_EverySietchOutsideTheHarvestingSectorDestroyed_NoTarget()
     {
         var destroyed = Content.TacticalCards.Where(c => c.Sector != Sector.NorthWest).Select(c => c.Id).ToHashSet();
         var state = Fresh() with
@@ -71,7 +71,7 @@ public class TacticalDeckTests
     }
 
     [Test]
-    public void RedrawReshufflesDiscardsWhenTheDeckHasNoEligibleCard()
+    public void RedrawTarget_NoEligibleCardInTheDeck_ReshufflesTheDiscards()
     {
         // Harvest NW; every non-NW card except Gara Kulon has been discarded; Sihaya Ridge is the destroyed target.
         var discard = Content.TacticalCards

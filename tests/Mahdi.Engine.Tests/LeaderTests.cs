@@ -10,7 +10,7 @@ namespace Mahdi.Engine.Tests;
 public class LeaderTests
 {
     [Test]
-    public void LeadersInPlayAtTheStart()
+    public void Leaders_NewGame_OnlyTheStartingLeadersAreInReserve()
     {
         var state = TestGame.New().State;
 
@@ -25,7 +25,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void SpecialActionReplacesTheRegularActionAndSpendsTheCard()
+    public void LeaderSpecial_HouseResult_ReplacesTheRegularActionAndSpendsTheCard()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
@@ -39,7 +39,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void SpecialNotPossibleKeepsTheCard()
+    public void CompleteHarkonnenTurn_SpecialNotUsed_KeepsTheCard()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
@@ -50,7 +50,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void RabbanSpecialNeedsRabbanOnTheBoard()
+    public void RabbanSpecial_RabbanInReserve_OfferedOnlyOnceHeIsOnTheBoard()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
@@ -69,7 +69,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void DeploymentFallsBackToABasharWhenNoNamedLeaderIsAvailable()
+    public void DeployCandidates_NamedLeadersDeployedOneByOne_RabbanFirstThenNoneLeft()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         var deployed = new List<LeaderId?>();
@@ -97,7 +97,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void SpentCardsRefreshAtTheEndOfTheRound()
+    public void LeaderCard_SpentThisRound_RefreshesAtTheEndOfTheRound()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         game.Execute(new EnterHarkonnenDie(DieFace.House));
@@ -109,7 +109,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void KilledLeaderReturnsAfterFiveHarkonnenTurns()
+    public void KillLeader_EmptyTank_ReturnsAfterFiveHarkonnenTurnsWithCardReady()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         game.Execute(new KillLeader(LeaderId.BaronHarkonnen));
@@ -129,7 +129,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void ALeaderKilledOntoAnOccupiedStartSpaceBumpsTheLeaderThere()
+    public void KillLeader_StartSpaceOccupied_BumpsTheLeaderThere()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         game.Execute(new KillLeader(LeaderId.BaronHarkonnen));
@@ -157,7 +157,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void ALeaderIsNotBumpedWhenTheStartSpaceIsFree()
+    public void KillLeader_StartSpaceFree_BumpsNoLeader()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         game.Execute(new KillLeader(LeaderId.BaronHarkonnen));
@@ -175,7 +175,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void BumpsCascadeThroughContiguousOccupiedSpaces()
+    public void KillLeader_ContiguousSpacesOccupied_BumpsCascade()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         game.Execute(new KillLeader(LeaderId.BaronHarkonnen));
@@ -203,7 +203,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void ACascadeStopsAtTheFirstFreeSpace()
+    public void LeaderKilled_GapBehindOccupiedSpaces_CascadeStopsAtTheFirstFreeSpace()
     {
         var state = WithTank(TestGame.InActionResolution(DiceMode.Physical).State,
             (LeaderId.BaronHarkonnen, 5), (LeaderId.BeastRabban, 4), (LeaderId.CaptainAramsham, 2));
@@ -220,7 +220,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void ALeaderBumpedOffTheLastSpaceLeavesTheTank()
+    public void LeaderKilled_EverySpaceOccupied_LeaderBumpedOffTheLastSpaceLeavesTheTank()
     {
         var state = WithTank(TestGame.InActionResolution(DiceMode.Physical).State,
             (LeaderId.BaronHarkonnen, 5), (LeaderId.BeastRabban, 4), (LeaderId.CaptainAramsham, 3),
@@ -240,7 +240,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void LeadersKilledInOneBattleEnterTheTankInListOrder()
+    public void EndBattle_SeveralLeadersKilled_EnterTheTankInListOrder()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         game.Execute(new PlaceLeaderOnBoard(LeaderId.BaronHarkonnen));
@@ -279,7 +279,7 @@ public class LeaderTests
         };
 
     [Test]
-    public void HawatEntersAtSupremacyOne()
+    public void Supremacy_ReachesOne_HawatEntersPlay()
     {
         var game = TestGame.New();
 
@@ -294,7 +294,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void FeydRauthaEntersAtSupremacySixAndRemovesRabban()
+    public void Supremacy_ReachesSix_FeydRauthaEntersAndRabbanIsRemoved()
     {
         var game = TestGame.InActionResolution();
 
@@ -310,7 +310,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void AtreidesBeneGesseritReminderAtSupremacyFour()
+    public void Supremacy_ReachesFour_RemindsTheAtreidesOfTheBeneGesseritToken()
     {
         var game = TestGame.InActionResolution();
 
@@ -321,7 +321,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void MohiamEntersWhenHawatIsRemovedAndGrantsABeneGesseritToken()
+    public void RemoveLeaderFromGame_Hawat_MohiamEntersAndGrantsABeneGesseritToken()
     {
         var game = TestGame.New();
         TestGame.AdvanceToRound(game, 2);
@@ -336,7 +336,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void ShaddamEntersWhenRageOvercameShaddamIsPlayed()
+    public void PlayRageOvercameShaddam_FirstPlay_ShaddamEntersAndASecondPlayIsRejected()
     {
         var game = TestGame.InActionResolution();
 
@@ -347,7 +347,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void HawatSpecialDrawsHarkonnenCardsSoTheNextDrawIsCorrino()
+    public void HawatSpecial_MentatResult_DrawsHarkonnenCardsSoTheNextDeckIsCorrino()
     {
         var game = TestGame.New(DiceMode.Physical);
         TestGame.AdvanceToRound(game, 2);
@@ -361,7 +361,7 @@ public class LeaderTests
         Assert.That(game.State.NextDeck, Is.EqualTo(PlanningDeck.Corrino));
     }
     [Test]
-    public void RabbanMustBeDeployedBeforeAnyOtherNamedLeader()
+    public void ChooseDeployLeader_RabbanInReserve_OnlyRabbanCanBeDeployed()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
@@ -375,7 +375,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void PlayerChoosesWhichOtherNamedLeaderToDeploy()
+    public void ChooseDeployLeader_SecondDeployment_PlayerChoosesTheNamedLeader()
     {
         var game = InSecondDeployment();
         Assert.That(LeaderRules.DeployChoices(TestGame.Content, game.State),
@@ -393,7 +393,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void DeployLeaderChoiceIsRejectedWithoutADeploymentOrForALeaderOnTheBoard()
+    public void ChooseDeployLeader_NoDeploymentOrLeaderOnTheBoard_Rejected()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         Assert.Throws<CommandRejectedException>(() => game.Execute(new ChooseDeployLeader(LeaderId.BaronHarkonnen)));
@@ -403,7 +403,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void DeployGuidanceNamesTheChosenLeaderAndTheAlternatives()
+    public void Turn_DeployLeaderChosen_NamesTheChosenLeaderAndTheAlternatives()
     {
         var game = InSecondDeployment();
         var builder = new GuidanceBuilder(TestGame.Content);
@@ -419,7 +419,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void DeployGuidanceExplainsWhyRabbanComesFirst()
+    public void Turn_FirstDeployment_ExplainsWhyRabbanComesFirst()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         game.Execute(new EnterHarkonnenDie(DieFace.Deployment));
@@ -430,7 +430,7 @@ public class LeaderTests
     }
 
     [Test]
-    public void LeaderInReserveCanBePlacedOnTheBoard()
+    public void PlaceLeaderOnBoard_LeaderInReserve_PlacedOnceAndNoLongerDeployable()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 

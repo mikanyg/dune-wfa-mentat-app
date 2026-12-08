@@ -9,7 +9,7 @@ public class SpiceAndEndOfRoundTests
     private static GuidanceBuilder Builder => new(TestGame.Content);
 
     [Test]
-    public void ImperiumMarkerCanBeCorrectedBeforeSpending()
+    public void SetImperiumMarker_BeforeSpending_SpendingFollowsTheCorrectedStep()
     {
         var game = InSpiceHarvesting();
 
@@ -31,7 +31,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void CorrectingAMarkerDoesNotActivateABan()
+    public void SetImperiumMarker_ToTheBottomStep_DoesNotActivateABan()
     {
         var game = InSpiceHarvesting();
 
@@ -43,7 +43,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void MarkerCorrectionIsRejectedOutsideSpiceHarvestingOrOffTheBoard()
+    public void SetImperiumMarker_OutsideSpiceHarvestingOffTheBoardOrUnchanged_Rejected()
     {
         var game = TestGame.InActionResolution();
         Assert.Throws<CommandRejectedException>(() => game.Execute(new SetImperiumMarker(ImperiumPower.Choam, 4)));
@@ -58,7 +58,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void SpiceSummaryNamesDroppedMarkersBansAndTheReserve()
+    public void SpiceSummary_MarkerDropped_NamesDroppedMarkersBansAndTheReserve()
     {
         var game = InSpiceHarvesting();
         game.Execute(new HarvestSpice(DesertHarvesters: 5, DeepDesertHarvesters: 0));
@@ -69,7 +69,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void SpiceSummaryMentionsTheSupremacyPointAndKeptMarkers()
+    public void SpiceSummary_SupremacyPointBought_MentionsItAndTheKeptMarkers()
     {
         var game = InSpiceHarvesting();
         game.Execute(new HarvestSpice(DesertHarvesters: 1, DeepDesertHarvesters: 4));
@@ -78,7 +78,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void SpiceSummaryNamesRaisedMarkersAndMarkersOnTheBottomStep()
+    public void SpiceSummary_MarkerRaisedAndAnotherOnTheBottomStep_NamesBoth()
     {
         var game = InSpiceHarvesting();
         game.Execute(new SetImperiumMarker(ImperiumPower.Choam, 1));
@@ -99,7 +99,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void ABottomMarkerLeftUnspentKeepsItsBanWithoutDroppingAnyOther()
+    public void HarvestSpice_BottomMarkerLeftUnspent_KeepsItsBanWithoutDroppingAnyOther()
     {
         var game = InSpiceHarvesting();
         game.Execute(new SetImperiumMarker(ImperiumPower.Choam, 1));
@@ -118,7 +118,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void BansActivateForTheBottomMarkerAndEveryMarkerThatDropped()
+    public void HarvestSpice_BottomMarkerAndADroppedMarker_BansActivateForBoth()
     {
         var game = InSpiceHarvesting();
         game.Execute(new SetImperiumMarker(ImperiumPower.Choam, 1));
@@ -138,7 +138,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void SpendLabelsCoverEveryChange()
+    public void SpendLabel_EveryMarkerChange_HasALabel()
     {
         using (Assert.EnterMultipleScope())
         {
@@ -151,7 +151,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void SpiceRulesLeaveOutWhatSoloReplaces()
+    public void SpiceHarvestingRules_SoloMode_LeaveOutWhatSoloReplaces()
     {
         using (Assert.EnterMultipleScope())
         {
@@ -163,7 +163,7 @@ public class SpiceAndEndOfRoundTests
     }
 
     [Test]
-    public void EndOfRoundRemindsToAdvanceSupremacyAndNamesTheLeaderEntering()
+    public void EndOfRound_FirstRound_RemindsToAdvanceSupremacyAndNamesTheLeaderEntering()
     {
         var game = InSpiceHarvesting();
         game.Execute(new HarvestSpice(0, 0));
@@ -184,7 +184,7 @@ public class SpiceAndEndOfRoundTests
     [TestCase(3, "Bene Gesserit token")]
     [TestCase(5, "Beast Rabban is removed from the game")]
     [TestCase(9, "the Harkonnens win the game")]
-    public void EndOfRoundNamesWhatTheNextSupremacyStepBrings(int supremacy, string expected)
+    public void EndOfRound_NextSupremacyStep_NamesWhatItBrings(int supremacy, string expected)
     {
         var game = InSpiceHarvesting();
         game.Execute(new HarvestSpice(0, 0));
