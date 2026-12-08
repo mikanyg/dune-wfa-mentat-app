@@ -146,10 +146,13 @@ public class LeaderTests
         {
             HarkonnenTurn(game, turn);
 
-            Assert.That(game.State.Leaders[LeaderId.BaronHarkonnen].Status,
-                Is.EqualTo(turn < 4 ? LeaderStatus.InTank : LeaderStatus.InReserve), $"Baron after turn {turn}");
-            Assert.That(game.State.Leaders[LeaderId.CaptainAramsham].Status,
-                Is.EqualTo(turn < 5 ? LeaderStatus.InTank : LeaderStatus.InReserve), $"Aramsham after turn {turn}");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(game.State.Leaders[LeaderId.BaronHarkonnen].Status,
+                    Is.EqualTo(turn < 4 ? LeaderStatus.InTank : LeaderStatus.InReserve), $"Baron after turn {turn}");
+                Assert.That(game.State.Leaders[LeaderId.CaptainAramsham].Status,
+                    Is.EqualTo(turn < 5 ? LeaderStatus.InTank : LeaderStatus.InReserve), $"Aramsham after turn {turn}");
+            }
         }
     }
 
