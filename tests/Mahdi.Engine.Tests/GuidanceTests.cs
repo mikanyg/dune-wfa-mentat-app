@@ -60,8 +60,9 @@ public class GuidanceTests
     }
 
     [Test]
-    public void BaronSpecialReplacesTheRegularHouseActionWithoutVehicles()
+    public void BaronSpecialUpgradesTheTopHouseEffectAndStillPlacesVehicles()
     {
+        // Rulebook p. 40: the solo House Action applies both effects, top one first.
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
         game.Execute(new EnterHarkonnenDie(DieFace.House));
@@ -69,8 +70,11 @@ public class GuidanceTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(guidance.Headline, Does.Contain("No Vehicles"));
-            Assert.That(guidance.Steps.Select(s => s.Text), Has.None.Contains("Harvester"));
+            Assert.That(guidance.Steps, Has.Length.EqualTo(2));
+            Assert.That(guidance.Steps[0].Text, Does.Contain("Replace 3 Regular Units with 3 Elite Units"));
+            Assert.That(guidance.Steps[1].Text, Does.Contain("1 Harvester and 1 Ornithopter"));
+            Assert.That(guidance.Headline, Does.Not.Contain("No Vehicles"));
+            Assert.That(guidance.Alternative!.Steps[0].Text, Does.Contain("Replace 2 Regular Units"));
             Assert.That(guidance.Alternative!.Steps[1].Text, Does.Contain("1 Harvester and 1 Ornithopter"));
         }
     }

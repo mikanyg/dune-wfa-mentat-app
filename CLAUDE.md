@@ -61,7 +61,7 @@ E2E screenshots go to `tests/Mahdi.App.E2E/bin/<config>/net10.0/screenshots/<dev
 - Sector names use the compass names of the solo rulebook ("North-East Sector -- Gara Kulon"); the Tactical cards put the Atreides side to the South. A player suggested Top/Bottom/Left/Right; kept as is.
 - Tactical card Sectors and Sietch pin positions were read from component photos (`Content/tactical-cards.json`, pins in `BoardMap` coordinates); Windgap and Hobars Gap are the Central cards.
 - Deck alternation follows the top of the Harkonnen discard pile (next deck = the other deck; House Harkonnen when the pile is empty). Facedown draws into Reinforcements alternate within the draw but do not change the next deck; battle discards ask for the deck of the last discarded card. After a regular Mentat result the next deck stays the same (2 cards alternate); after the Hawat or Mohiam special it flips. The legacy `ReinforcementAdded` event (flips the deck) is kept only so old saves replay.
-- Baron Harkonnen's special replaces the regular House Action: replace 3 Regular Units with Elite Units and place no Vehicles.
+- Baron Harkonnen's special upgrades only the top House effect (3 Elite Units instead of 2); the solo House Action still applies both effects, so 1 Harvester and 1 Ornithopter are placed too (rulebook p. 40, reported by a player).
 - Deployment names one Named Leader in reserve (Rabban/Feyd first); others are listed as "if you can, you choose".
 
 ## Scope

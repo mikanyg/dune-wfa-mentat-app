@@ -372,14 +372,8 @@ public sealed class GuidanceBuilder(GameContent content)
             Headline = $"Draw 3 {DeckName(leader.Deck)} Planning cards and play them immediately, one at a time.",
             Notes = [$"{leader.Name}'s card is spent (solo variant of the special action)."],
         },
-        // The special replaces the regular House Action, so no Vehicles are placed.
-        LeaderId.BaronHarkonnen => new Guidance(
-            "House: Baron Harkonnen",
-            "Replace 3 Regular Units on the board with 3 Elite Units. No Vehicles are placed.",
-            "Choose the Legions in this priority:",
-            ReplacePriority(state),
-            [$"{leader.Name}'s card is spent (the special action replaces the regular House Action).", UnitAvailabilityNote],
-            "Rulebook pp. 39-40"),
+        // The special upgrades the top House effect (2 -> 3 Elite Units); the solo House Action still applies both effects.
+        LeaderId.BaronHarkonnen => BaronHouse(state, leader),
         LeaderId.ShaddamIV => new Guidance(
             "Strategy: Emperor Shaddam IV",
             "Replace 3 Elite Units on the board with 3 Sardaukar Units.",
@@ -507,7 +501,7 @@ public sealed class GuidanceBuilder(GameContent content)
             "Rulebook p. 40");
     }
 
-    private Guidance House(GameState state)
+    private Guidance House(GameState state, int eliteUnits = 2)
     {
         var notes = ImmutableArray.CreateBuilder<string>();
         AddBanNotes(state, notes);
@@ -516,12 +510,24 @@ public sealed class GuidanceBuilder(GameContent content)
             "Apply both effects, top one first.",
             "In order:",
             [
-                new("Replace 2 Regular Units with 2 Elite Units, choosing Legions in this priority:",
+                new($"Replace {eliteUnits} Regular Units with {eliteUnits} Elite Units, choosing Legions in this priority:",
                     [.. ReplacePriority(state).Select(s => s.Text)]),
                 new($"Place 1 Harvester and 1 Ornithopter using the Vehicle Placement rules (Harvester in {HarvestSectorName(state)})."),
             ],
             notes.ToImmutable(),
             "Rulebook p. 40");
+    }
+
+    private Guidance BaronHouse(GameState state, LeaderDefinition leader)
+    {
+        var house = House(state, eliteUnits: 3);
+        return house with
+        {
+            Title = "House: Baron Harkonnen",
+            Headline = "Replace 3 Regular Units with 3 Elite Units, then place 2 Vehicles (both effects, top one first).",
+            Notes = [$"{leader.Name}'s card is spent.", UnitAvailabilityNote, .. house.Notes],
+            RuleReference = "Rulebook pp. 39-40",
+        };
     }
 
     private ImmutableArray<GuidanceStep> ReplacePriority(GameState state) =>
