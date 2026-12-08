@@ -20,9 +20,18 @@ public sealed class ThemeService(IJSRuntime js)
 
     public async Task InitializeAsync()
     {
-        var stored = await js.InvokeAsync<string>("mahdi.getThemePreference");
-        Preference = Enum.TryParse<ThemePreference>(stored, ignoreCase: true, out var preference) ? preference : ThemePreference.System;
-        IsDark = await js.InvokeAsync<string>("mahdi.initTheme") == "dark";
+        try
+        {
+            var stored = await js.InvokeAsync<string>("mahdi.getThemePreference");
+            Preference = Enum.TryParse<ThemePreference>(stored, ignoreCase: true, out var preference) ? preference : ThemePreference.System;
+            IsDark = await js.InvokeAsync<string>("mahdi.initTheme") == "dark";
+        }
+        catch (JSException ex)
+        {
+            // Without app.js the page keeps its default theme; the game itself does not depend on it.
+            await Console.Error.WriteLineAsync($"Could not read the theme: {ex.Message}");
+        }
+
         Changed?.Invoke();
     }
 
@@ -31,8 +40,16 @@ public sealed class ThemeService(IJSRuntime js)
 
     public async Task SetAsync(ThemePreference preference)
     {
-        Preference = preference;
-        IsDark = await js.InvokeAsync<string>("mahdi.setThemePreference", preference.ToString().ToLowerInvariant()) == "dark";
+        try
+        {
+            IsDark = await js.InvokeAsync<string>("mahdi.setThemePreference", preference.ToString().ToLowerInvariant()) == "dark";
+            Preference = preference;
+        }
+        catch (JSException ex)
+        {
+            await Console.Error.WriteLineAsync($"Could not apply the theme: {ex.Message}");
+        }
+
         Changed?.Invoke();
     }
 }

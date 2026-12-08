@@ -10,7 +10,18 @@ public sealed class GameStore(IJSRuntime js)
 
     public async Task<SaveData?> LoadAsync()
     {
-        var json = await js.InvokeAsync<string?>("mahdi.storageGet", Key);
+        string? json;
+        try
+        {
+            json = await js.InvokeAsync<string?>("mahdi.storageGet", Key);
+        }
+        catch (JSException ex)
+        {
+            // app.js already returns null when localStorage is unavailable; this only happens if the script fails.
+            await Console.Error.WriteLineAsync($"Could not read the saved game: {ex.Message}");
+            return null;
+        }
+
         if (string.IsNullOrEmpty(json))
         {
             return null;
@@ -28,8 +39,17 @@ public sealed class GameStore(IJSRuntime js)
         }
     }
 
-    public async Task<bool> SaveAsync(SaveData save) =>
-        await js.InvokeAsync<bool>("mahdi.storageSet", Key, save.ToJson());
-
-    public async Task ClearAsync() => await js.InvokeVoidAsync("mahdi.storageRemove", Key);
+    /// <summary>Returns false when the save could not be stored.</summary>
+    public async Task<bool> SaveAsync(SaveData save)
+    {
+        try
+        {
+            return await js.InvokeAsync<bool>("mahdi.storageSet", Key, save.ToJson());
+        }
+        catch (JSException ex)
+        {
+            await Console.Error.WriteLineAsync($"Could not save the game: {ex.Message}");
+            return false;
+        }
+    }
 }
