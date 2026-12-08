@@ -283,7 +283,11 @@ public static class CommandHandler
 
         Require((x.Target == BattleTarget.Settlement) == (x.Settlement is not null), "Choose the attacked Settlement.");
 
-        var surprise = x.Attacker == Attacker.Harkonnen && state.Dice.Pending is { Face: DieFace.Leadership };
+        // Only the regular Leadership Action makes a Surprise Attack (p. 24). A Named Leader special on the
+        // Leadership box (Feyd-Rautha: "move and attack") is a plain attack.
+        var surprise = x.Attacker == Attacker.Harkonnen
+            && state.Dice.Pending is { Face: DieFace.Leadership } turn
+            && (turn.SpecialLeader is null || !x.SpecialUsed);
         batch.Emit(new BattleStarted(x.Attacker, x.Target, x.SietchCardId, x.Settlement, surprise));
     }
 

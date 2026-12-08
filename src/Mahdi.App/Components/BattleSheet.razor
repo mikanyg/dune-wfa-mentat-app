@@ -105,7 +105,8 @@
         attacker,
         target,
         target == BattleTarget.Sietch ? sietch : null,
-        target == BattleTarget.Settlement ? settlement : null));
+        target == BattleTarget.Settlement ? settlement : null,
+        SpecialUsed: !Session.UseRegularAction));
 
     private void ChooseUnits(BattleState battle, int count)
     {
@@ -276,7 +277,7 @@
             </li>
         </ol>
 
-        <ul class="battle-notes">
+        <ul class="battle-notes" data-testid="battle-notes">
             @foreach (var note in BattleGuidance.RoundNotes(battle))
             {
                 <li><TermText Text="@note" /></li>

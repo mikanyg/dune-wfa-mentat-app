@@ -55,6 +55,23 @@ internal static class TestGame
         game.Execute(new EnterTargetCard(round.TargetCardId!));
     }
 
+    /// <summary>
+    /// Player-driven, Action Resolution of round 1 with Feyd-Rautha in play (Supremacy 6, two non-target Sietches of
+    /// rank 3 destroyed) and his figure on the board.
+    /// </summary>
+    public static Game WithFeydRauthaOnBoard()
+    {
+        var game = InActionResolution(DiceMode.Physical);
+        var target = game.State.Tactical.TargetCardId;
+        foreach (var card in Content.TacticalCards.Where(c => c.Id != target).Take(2))
+        {
+            game.Execute(new DestroySietch(card.Id, 3));
+        }
+
+        game.Execute(new PlaceLeaderOnBoard(LeaderId.FeydRautha));
+        return game;
+    }
+
     /// <summary>Plays out the rest of the Action Resolution phase with the given face (physical mode).</summary>
     public static void SpendAllDice(Game game)
     {

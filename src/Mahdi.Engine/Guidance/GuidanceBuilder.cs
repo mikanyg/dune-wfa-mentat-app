@@ -359,11 +359,7 @@ public sealed class GuidanceBuilder(GameContent content)
             MovementSteps(state),
             [$"{leader.Name}'s card is spent.", "Rabban must take part in each move (FAQ)."],
             "Rulebook pp. 39-41"),
-        LeaderId.FeydRautha => Military(state, "Leadership: Feyd-Rautha", true) with
-        {
-            Headline = "Move and attack with the Legion containing Feyd-Rautha.",
-            Notes = [$"{leader.Name}'s card is spent.", "Feyd-Rautha's Legion moves first if that lets it attack.", CombatPowerNote],
-        },
+        LeaderId.FeydRautha => FeydRautha(state, leader),
         LeaderId.CaptainAramsham => Deployment(
             state, turn, "2 Regular Units, 1 Sardaukar Unit", "Deployment: Captain Aramsham", $"{leader.Name}'s card is spent."),
         LeaderId.ThufirHawat or LeaderId.GaiusHelenMohiam => Mentat(state, turn) with
@@ -423,6 +419,45 @@ public sealed class GuidanceBuilder(GameContent content)
             ],
             notes.ToImmutable(),
             "Rulebook pp. 39-41");
+    }
+
+    /// <summary>
+    /// Feyd-Rautha's special (his Leader card, a third option on the Leadership box): move, then attack with his own
+    /// Legion. It is a plain attack, not the regular Leadership Surprise Attack (p. 24), so there is no +1 Hit.
+    /// The targets follow the solo attack criteria (pp. 39-41).
+    /// </summary>
+    private Guidance FeydRautha(GameState state, LeaderDefinition leader)
+    {
+        var target = TargetName(state);
+        var notes = ImmutableArray.CreateBuilder<string>();
+        notes.Add($"{leader.Name}'s card is spent.");
+        notes.Add("A plain attack: the +1 Hit of the regular Leadership attack does not apply (rulebook p. 24).");
+        notes.Add("Feyd-Rautha's Legion may move first to get into range; it must have a greater Combat Power than the defending Atreides Legion.");
+        notes.Add(CombatPowerNote);
+        AddBanNotes(state, notes);
+
+        return new Guidance(
+            "Leadership: Feyd-Rautha",
+            "Move and attack with the Legion containing Feyd-Rautha.",
+            FirstPossible,
+            [
+                new("Attack a Sietch with Feyd-Rautha's Legion (moving it first if that lets it attack), if it out-powers the defenders. Use an Ornithopter only if necessary.",
+                [
+                    "1. The Sietch with the highest rank (even if unrevealed).",
+                    "2. The Sietch where the Combat Power difference over the defenders is greatest.",
+                    "3. A Sietch that does not need an Ornithopter.",
+                    $"4. The Target Sietch ({target}).",
+                ]),
+                new("Attack an Atreides Legion with Feyd-Rautha's Legion (moving it first if that lets it attack), if it out-powers that Legion.",
+                [
+                    "1. The Atreides Legion with the highest Combat Power.",
+                    "2. The Atreides Legion containing a Named Leader.",
+                    "Ornithopters cannot be used to attack Legions when playing solo.",
+                ]),
+                new($"Otherwise move Feyd-Rautha's Legion toward {target}.", MovementDetails(state)),
+            ],
+            notes.ToImmutable(),
+            "Feyd-Rautha's Leader card; rulebook pp. 24, 39-41");
     }
 
     private ImmutableArray<GuidanceStep> MovementSteps(GameState state) =>
