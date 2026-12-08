@@ -16,15 +16,17 @@ public class SpiceAndEndOfRoundTests
         game.Execute(new SetImperiumMarker(ImperiumPower.SpacingGuild, 4));
         Assert.That(game.State.Imperium[ImperiumPower.SpacingGuild], Is.EqualTo(4));
 
-        // 5 spice: keep the Guild (lowest) and CHOAM, then raise the Guild with the last 1. Landsraad drops.
+        // 5 spice: keep the Guild (lowest, at its corrected step) and CHOAM. The Landsraad drops, so nothing is
+        // raised and the last 1 goes to the Reserve.
         game.Execute(new HarvestSpice(DesertHarvesters: 5, DeepDesertHarvesters: 0));
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(game.State.Imperium[ImperiumPower.SpacingGuild], Is.EqualTo(5));
+            Assert.That(game.State.Imperium[ImperiumPower.SpacingGuild], Is.EqualTo(4));
             Assert.That(game.State.Imperium[ImperiumPower.Choam], Is.EqualTo(5));
             Assert.That(game.State.Imperium[ImperiumPower.Landsraad], Is.EqualTo(4));
             Assert.That(game.State.ActiveBans, Is.EquivalentTo(new[] { ImperiumPower.Landsraad }));
+            Assert.That(game.State.SpiceReserve, Is.EqualTo(1));
         }
     }
 
@@ -80,17 +82,58 @@ public class SpiceAndEndOfRoundTests
     {
         var game = InSpiceHarvesting();
         game.Execute(new SetImperiumMarker(ImperiumPower.Choam, 1));
-        game.Execute(new SetImperiumMarker(ImperiumPower.SpacingGuild, 3));
+        game.Execute(new SetImperiumMarker(ImperiumPower.SpacingGuild, 1));
 
-        // 3 spice: keep CHOAM (lowest), then raise it with the last 1. The Guild drops; the Landsraad drops too.
-        game.Execute(new HarvestSpice(DesertHarvesters: 3, DeepDesertHarvesters: 0));
+        // 5 spice: keep the Landsraad (the only marker that can drop), then raise CHOAM (bottom, ahead of the
+        // Guild by tie-break) with the other 3. The Guild stays on the bottom step.
+        game.Execute(new HarvestSpice(DesertHarvesters: 5, DeepDesertHarvesters: 0));
         var result = game.State.LastSpiceResult!;
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(GuidanceBuilder.SpiceSummary(result), Does.StartWith("Spice: CHOAM raised · Spacing Guild dropped · Landsraad dropped"));
+            Assert.That(GuidanceBuilder.SpiceSummary(result), Does.StartWith("Spice: CHOAM raised · Spacing Guild on the bottom step"));
             Assert.That(GuidanceBuilder.SpendLabel(result.Markers[0]), Is.EqualTo("raise (3)"));
-            Assert.That(GuidanceBuilder.BansAfter(result), Is.EquivalentTo(new[] { ImperiumPower.SpacingGuild, ImperiumPower.Landsraad }));
+            Assert.That(GuidanceBuilder.BansAfter(result), Is.EquivalentTo(new[] { ImperiumPower.SpacingGuild }));
+            Assert.That(game.State.ActiveBans, Is.EquivalentTo(new[] { ImperiumPower.SpacingGuild }));
+        }
+    }
+
+    [Test]
+    public void ABottomMarkerLeftUnspentKeepsItsBanWithoutDroppingAnyOther()
+    {
+        var game = InSpiceHarvesting();
+        game.Execute(new SetImperiumMarker(ImperiumPower.Choam, 1));
+        game.Execute(new SetImperiumMarker(ImperiumPower.SpacingGuild, 3));
+
+        // 4 spice: keep the Guild and the Landsraad; CHOAM cannot drop and stays on the bottom step.
+        game.Execute(new HarvestSpice(DesertHarvesters: 4, DeepDesertHarvesters: 0));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(game.State.Imperium[ImperiumPower.Choam], Is.EqualTo(TestGame.Content.BottomStep));
+            Assert.That(game.State.Imperium[ImperiumPower.SpacingGuild], Is.EqualTo(3));
+            Assert.That(game.State.Imperium[ImperiumPower.Landsraad], Is.EqualTo(TestGame.Content.TopStep));
+            Assert.That(game.State.ActiveBans, Is.EquivalentTo(new[] { ImperiumPower.Choam }));
+        }
+    }
+
+    [Test]
+    public void BansActivateForTheBottomMarkerAndEveryMarkerThatDropped()
+    {
+        var game = InSpiceHarvesting();
+        game.Execute(new SetImperiumMarker(ImperiumPower.Choam, 1));
+        game.Execute(new SetImperiumMarker(ImperiumPower.SpacingGuild, 3));
+        game.Execute(new SetImperiumMarker(ImperiumPower.Landsraad, 3));
+
+        // 2 spice: keep the Guild (tie-break); the Landsraad drops. CHOAM's Ban stays, the Landsraad's activates.
+        game.Execute(new HarvestSpice(DesertHarvesters: 2, DeepDesertHarvesters: 0));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(game.State.Imperium[ImperiumPower.SpacingGuild], Is.EqualTo(3));
+            Assert.That(game.State.Imperium[ImperiumPower.Landsraad], Is.EqualTo(2));
+            Assert.That(game.State.ActiveBans, Is.EquivalentTo(new[] { ImperiumPower.Choam, ImperiumPower.Landsraad }));
+            Assert.That(GuidanceBuilder.BansAfter(game.State.LastSpiceResult!), Is.EquivalentTo(game.State.ActiveBans));
         }
     }
 

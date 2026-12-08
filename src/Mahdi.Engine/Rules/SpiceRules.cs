@@ -5,7 +5,8 @@ namespace Mahdi.Engine.Rules;
 
 /// <summary>
 /// Solo Spice Harvesting (rulebook p. 38): spend all spice, including the Reserve, first to keep every
-/// Imperium marker from dropping (lowest first), then to raise the lowest ones. With all markers on the
+/// Imperium marker from dropping (lowest first; a marker on the bottom step cannot drop, so it is not kept),
+/// then, only when every marker that could drop is kept, to raise the lowest ones. With all markers on the
 /// top step and 7+ spice, the excess scores 1 Supremacy instead. No Stockpiling; Reserve only for spice
 /// that cannot be spent.
 /// </summary>
@@ -26,7 +27,8 @@ public static class SpiceRules
         var spent = order.ToDictionary(p => p, _ => 0);
         var allAtTop = imperium.Values.All(step => step == content.TopStep);
 
-        foreach (var power in order)
+        // A marker on the bottom step cannot drop (p. 21), so keeping it would protect nothing.
+        foreach (var power in order.Where(p => imperium[p] > content.BottomStep))
         {
             if (available < KeepCost)
             {
@@ -37,15 +39,24 @@ public static class SpiceRules
             available -= KeepCost;
         }
 
-        foreach (var power in order.Where(p => spent[p] == KeepCost && imperium[p] < content.TopStep))
+        // Only spice beyond what keeps ALL the markers that could drop raises markers (p. 38); otherwise the rest
+        // goes to the Reserve. Raise the lowermost markers in order: a kept marker costs the difference, a
+        // bottom-step marker (not kept) the full raise. Strictly lowest first: when the lowermost cannot be
+        // raised, the rest goes to the Reserve.
+        var allKept = order.All(p => imperium[p] == content.BottomStep || spent[p] == KeepCost);
+        var raisable = allKept
+            ? order.Where(p => imperium[p] < content.TopStep && (spent[p] == KeepCost || imperium[p] == content.BottomStep))
+            : [];
+        foreach (var power in raisable)
         {
-            if (available < RaiseCost - KeepCost)
+            var cost = RaiseCost - spent[power];
+            if (available < cost)
             {
                 break;
             }
 
             spent[power] = RaiseCost;
-            available -= RaiseCost - KeepCost;
+            available -= cost;
         }
 
         var supremacy = allAtTop && collected + reserve >= SupremacyThreshold;

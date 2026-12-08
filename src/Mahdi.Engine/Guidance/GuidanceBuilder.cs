@@ -193,8 +193,8 @@ public sealed class GuidanceBuilder(GameContent content)
     [
         "Remove the surviving Harvesters: 1 spice for each in a Desert Area, 2 for each in a Deep Desert Area.",
         "Add the Spice Reserve. Solo: all spice is spent, the Reserve included.",
-        $"Keeping a marker on its step costs {SpiceRules.KeepCost}; raising it 1 step costs {SpiceRules.RaiseCost} (at most 1 step per phase). Any other marker drops 1 step.",
-        "Solo: first keep the markers from dropping, lowest first, then raise the lowest one(s).",
+        $"Keeping a marker on its step costs {SpiceRules.KeepCost}; raising it 1 step costs {SpiceRules.RaiseCost} (at most 1 step per phase). Any other marker drops 1 step; a marker on the bottom step cannot drop and stays there.",
+        "Solo: first keep the markers that could drop, lowest first, then, only if all of them are kept, raise the lowest one(s) with the excess. A marker on the bottom step is never kept, only raised from the excess.",
         $"Solo: with all markers on the top step and {SpiceRules.SupremacyThreshold}+ spice, the Harkonnens score 1 Supremacy point instead.",
         $"Spice that cannot be spent goes to the Spice Reserve (at most {SpiceRules.MaxReserve}); any more is lost.",
         "Every marker on the bottom step and every marker that just dropped activates its Ban (all of them, FAQ). Bans last until the next Spice Harvesting.",
