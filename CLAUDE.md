@@ -45,6 +45,7 @@ E2E screenshots go to `tests/Mahdi.App.E2E/bin/<config>/net10.0/screenshots/<dev
 ## Conventions
 
 - Tests: NUnit (not xUnit). New UI behaviour gets an E2E scenario; new rules get engine unit tests.
+- Test method names (unit and E2E) follow `UnitOfWork_StateUnderTest_ExpectedBehavior`, PascalCase inside each part ([Roy Osherove, "Naming standards for unit tests"](https://osherove.com/blog/2005/4/3/naming-standards-for-unit-tests.html)): the method, class or feature tested (in E2E tests the screen or component, e.g. `BattleSheet`), the input or scenario, then what should happen. Example: `KillLeader_StartSpaceOccupied_BumpsTheLeaderThere`.
 - Interactive elements carry `data-testid`; E2E tests select only by test id. Boolean ARIA state attributes go through `AriaBool(...)` (Blazor would otherwise render `true` as an empty value). State is exposed via attributes such as `data-phase`, `data-count` and `data-value`.
 - Main action buttons stay sticky at the bottom (E2E asserts `ToBeInViewportAsync`).
 - `TreatWarningsAsErrors` is on (see `Directory.Build.props`).
