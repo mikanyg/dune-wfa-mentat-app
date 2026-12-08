@@ -36,7 +36,7 @@ public sealed partial class HeaderLayoutTests(string device) : AppTest(device)
     private static partial Regex FullVehicleLabel();
 
     [Test]
-    public async Task HeaderItemsFitWithoutOverlapping()
+    public async Task Header_VehiclePlacementLabel_ItemsFitWithoutOverlapping()
     {
         await StartGameAsync(seed: 11);
         await Tap("confirm-phase");
