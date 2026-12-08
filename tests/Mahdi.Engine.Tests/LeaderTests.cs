@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Mahdi.Engine.Commands;
+using Mahdi.Engine.Events;
 using Mahdi.Engine.Guidance;
 using Mahdi.Engine.Model;
 using Mahdi.Engine.Rules;
@@ -126,6 +127,153 @@ public class LeaderTests
 
         Assert.That(game.State.Leaders[LeaderId.BaronHarkonnen].CardSpent, Is.False);
     }
+
+    [Test]
+    public void ALeaderKilledOntoAnOccupiedStartSpaceBumpsTheLeaderThere()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+        game.Execute(new KillLeader(LeaderId.BaronHarkonnen));
+        game.Execute(new KillLeader(LeaderId.CaptainAramsham));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(TankPosition(game, LeaderId.BaronHarkonnen), Is.EqualTo(4));
+            Assert.That(TankPosition(game, LeaderId.CaptainAramsham), Is.EqualTo(GameReducer.TankStart));
+            Assert.That(game.State.Notices.Select(n => n.Text), Has.Some.Contains("Baron Harkonnen is bumped"));
+        }
+
+        for (var turn = 1; turn <= 5; turn++)
+        {
+            HarkonnenTurn(game, turn);
+
+            Assert.That(game.State.Leaders[LeaderId.BaronHarkonnen].Status,
+                Is.EqualTo(turn < 4 ? LeaderStatus.InTank : LeaderStatus.InReserve), $"Baron after turn {turn}");
+            Assert.That(game.State.Leaders[LeaderId.CaptainAramsham].Status,
+                Is.EqualTo(turn < 5 ? LeaderStatus.InTank : LeaderStatus.InReserve), $"Aramsham after turn {turn}");
+        }
+    }
+
+    [Test]
+    public void ALeaderIsNotBumpedWhenTheStartSpaceIsFree()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+        game.Execute(new KillLeader(LeaderId.BaronHarkonnen));
+        HarkonnenTurn(game, 1);
+        Assert.That(TankPosition(game, LeaderId.BaronHarkonnen), Is.EqualTo(4));
+
+        game.Execute(new KillLeader(LeaderId.CaptainAramsham));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(TankPosition(game, LeaderId.BaronHarkonnen), Is.EqualTo(4));
+            Assert.That(TankPosition(game, LeaderId.CaptainAramsham), Is.EqualTo(GameReducer.TankStart));
+            Assert.That(game.State.Notices.Select(n => n.Text), Has.None.Contains("bumped"));
+        }
+    }
+
+    [Test]
+    public void BumpsCascadeThroughContiguousOccupiedSpaces()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+        game.Execute(new KillLeader(LeaderId.BaronHarkonnen));
+        game.Execute(new KillLeader(LeaderId.BeastRabban));
+        game.Execute(new KillLeader(LeaderId.CaptainAramsham));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(TankPosition(game, LeaderId.BaronHarkonnen), Is.EqualTo(3));
+            Assert.That(TankPosition(game, LeaderId.BeastRabban), Is.EqualTo(4));
+            Assert.That(TankPosition(game, LeaderId.CaptainAramsham), Is.EqualTo(5));
+        }
+
+        for (var turn = 1; turn <= 3; turn++)
+        {
+            HarkonnenTurn(game, turn);
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(game.State.Leaders[LeaderId.BaronHarkonnen].Status, Is.EqualTo(LeaderStatus.InReserve));
+            Assert.That(TankPosition(game, LeaderId.BeastRabban), Is.EqualTo(1));
+            Assert.That(TankPosition(game, LeaderId.CaptainAramsham), Is.EqualTo(2));
+        }
+    }
+
+    [Test]
+    public void ACascadeStopsAtTheFirstFreeSpace()
+    {
+        var state = WithTank(TestGame.InActionResolution(DiceMode.Physical).State,
+            (LeaderId.BaronHarkonnen, 5), (LeaderId.BeastRabban, 4), (LeaderId.CaptainAramsham, 2));
+
+        state = GameReducer.Apply(TestGame.Content, state, new LeaderKilled(LeaderId.ThufirHawat));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(state.Leaders[LeaderId.ThufirHawat].TankPosition, Is.EqualTo(5));
+            Assert.That(state.Leaders[LeaderId.BaronHarkonnen].TankPosition, Is.EqualTo(4));
+            Assert.That(state.Leaders[LeaderId.BeastRabban].TankPosition, Is.EqualTo(3));
+            Assert.That(state.Leaders[LeaderId.CaptainAramsham].TankPosition, Is.EqualTo(2));
+        }
+    }
+
+    [Test]
+    public void ALeaderBumpedOffTheLastSpaceLeavesTheTank()
+    {
+        var state = WithTank(TestGame.InActionResolution(DiceMode.Physical).State,
+            (LeaderId.BaronHarkonnen, 5), (LeaderId.BeastRabban, 4), (LeaderId.CaptainAramsham, 3),
+            (LeaderId.ThufirHawat, 2), (LeaderId.FeydRautha, 1));
+        state = state with { Leaders = state.Leaders.SetItem(LeaderId.ShaddamIV, LeaderState.InReserve) };
+
+        state = GameReducer.Apply(TestGame.Content, state, new LeaderKilled(LeaderId.ShaddamIV));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(state.Leaders[LeaderId.FeydRautha], Is.EqualTo(LeaderState.InReserve));
+            Assert.That(state.Leaders[LeaderId.ThufirHawat].TankPosition, Is.EqualTo(1));
+            Assert.That(state.Leaders[LeaderId.BaronHarkonnen].TankPosition, Is.EqualTo(4));
+            Assert.That(state.Leaders[LeaderId.ShaddamIV].TankPosition, Is.EqualTo(5));
+            Assert.That(state.Notices.Select(n => n.Text), Has.Some.Contains("Feyd-Rautha leaves the Regeneration Tank"));
+        }
+    }
+
+    [Test]
+    public void LeadersKilledInOneBattleEnterTheTankInListOrder()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+        game.Execute(new PlaceLeaderOnBoard(LeaderId.BaronHarkonnen));
+        game.Execute(new PlaceLeaderOnBoard(LeaderId.CaptainAramsham));
+        game.Execute(new StartBattle(Attacker.Atreides, BattleTarget.HarkonnenLegion));
+
+        game.Execute(new EndBattle(BattleOutcome.DefenderDestroyed,
+            KilledLeaders: [LeaderId.CaptainAramsham, LeaderId.BaronHarkonnen]));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(TankPosition(game, LeaderId.CaptainAramsham), Is.EqualTo(4));
+            Assert.That(TankPosition(game, LeaderId.BaronHarkonnen), Is.EqualTo(GameReducer.TankStart));
+        }
+    }
+
+    private static int TankPosition(Game game, LeaderId id)
+    {
+        var leader = game.State.Leaders[id];
+        Assert.That(leader.Status, Is.EqualTo(LeaderStatus.InTank), $"{id} should be in the tank");
+        return leader.TankPosition;
+    }
+
+    /// <summary>A Harkonnen turn whose face never triggers a special of the Leaders used in these tests.</summary>
+    private static void HarkonnenTurn(Game game, int turn)
+    {
+        game.Execute(new EnterHarkonnenDie(turn % 2 == 0 ? DieFace.Mentat : DieFace.Leadership));
+        game.Execute(new CompleteHarkonnenTurn());
+    }
+
+    private static GameState WithTank(GameState state, params (LeaderId Id, int Position)[] tank) =>
+        state with
+        {
+            Leaders = tank.Aggregate(state.Leaders,
+                (leaders, l) => leaders.SetItem(l.Id, new LeaderState(LeaderStatus.InTank, true, l.Position))),
+        };
 
     [Test]
     public void HawatEntersAtSupremacyOne()
