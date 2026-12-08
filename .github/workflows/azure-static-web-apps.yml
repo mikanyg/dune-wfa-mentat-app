@@ -46,7 +46,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Cache SonarQube Cloud packages
         uses: actions/cache@v6
@@ -83,7 +83,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Engine unit tests
         run: dotnet test tests/Mahdi.Engine.Tests -c Release
@@ -91,7 +91,7 @@ jobs:
       - name: Build E2E tests and install WebKit
         run: |
           dotnet build tests/Mahdi.App.E2E -c Release
-          pwsh tests/Mahdi.App.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps webkit
+          pwsh tests/Mahdi.App.E2E/bin/Release/net11.0/playwright.ps1 install --with-deps webkit
 
       # The E2E fixture publishes its own copy of the app with the Test environment (seeded games).
       - name: End-to-end tests (iPad and iPhone landscape)
@@ -102,7 +102,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: e2e-screenshots
-          path: tests/Mahdi.App.E2E/bin/Release/net10.0/screenshots
+          path: tests/Mahdi.App.E2E/bin/Release/net11.0/screenshots
           if-no-files-found: ignore
 
   # Deploys main to production and pull requests to preview environments, only after tests and the
@@ -118,7 +118,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Publish the app
         run: dotnet publish src/Mahdi.App -c Release -o publish
