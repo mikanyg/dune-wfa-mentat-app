@@ -21,7 +21,7 @@ public class BattleTests
     private static string Target(Game game) => game.State.Tactical.TargetCardId!;
 
     [Test]
-    public void TheAttackerFollowsWhoseTurnItIs()
+    public void DefaultAttacker_AtreidesOrHarkonnenTurn_IsTheSideWhoseTurnItIs()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         Assert.That(BattleRules.DefaultAttacker(game.State), Is.EqualTo(Attacker.Atreides));
@@ -31,7 +31,7 @@ public class BattleTests
     }
 
     [Test]
-    public void EachSideAttacksOnlyItsOwnTargets()
+    public void Targets_EachAttacker_OnlyItsOwnTargetsAccepted()
     {
         using (Assert.EnterMultipleScope())
         {
@@ -44,7 +44,7 @@ public class BattleTests
     }
 
     [Test]
-    public void StartingABattleValidatesTheTarget()
+    public void StartBattle_InvalidTargetOrBattleInProgress_Rejected()
     {
         var game = DuringHarkonnenTurn();
 
@@ -57,7 +57,7 @@ public class BattleTests
     }
 
     [Test]
-    public void ALeadershipAttackIsASurpriseAttack()
+    public void StartBattle_LeadershipResult_IsASurpriseAttack()
     {
         var game = DuringHarkonnenTurn(DieFace.Leadership);
 
@@ -71,7 +71,7 @@ public class BattleTests
     }
 
     [Test]
-    public void FeydRauthasSpecialAttackIsNotASurpriseAttack()
+    public void StartBattle_FeydRauthasSpecial_IsNotASurpriseAttack()
     {
         var game = TestGame.WithFeydRauthaOnBoard();
         game.Execute(new EnterHarkonnenDie(DieFace.Leadership));
@@ -87,7 +87,7 @@ public class BattleTests
     }
 
     [Test]
-    public void TheRegularLeadershipFallbackFromFeydRauthasSpecialIsASurpriseAttack()
+    public void StartBattle_RegularLeadershipFallbackFromFeydRauthasSpecial_IsASurpriseAttack()
     {
         var game = TestGame.WithFeydRauthaOnBoard();
         game.Execute(new EnterHarkonnenDie(DieFace.Leadership));
@@ -102,7 +102,7 @@ public class BattleTests
     }
 
     [Test]
-    public void TheSurpriseAttackIsRecordedAndSurvivesReplay()
+    public void FromSave_FeydRauthasSpecialBattle_KeepsTheRecordedSurpriseAttackFlag()
     {
         var game = TestGame.WithFeydRauthaOnBoard();
         game.Execute(new EnterHarkonnenDie(DieFace.Leadership));
@@ -114,7 +114,7 @@ public class BattleTests
     }
 
     [Test]
-    public void RoundsAreCountedAndDiscardsSetTheNextDeck()
+    public void FightBattleRound_TwoRoundsWithAHarkonnenDiscard_CountsRoundsAndSetsTheNextDeck()
     {
         var game = DuringHarkonnenTurn();
         game.Execute(new DrawToReinforcements(2));
@@ -133,7 +133,7 @@ public class BattleTests
     }
 
     [Test]
-    public void DiscardsNeedADeckAndRespectTheLandsraadBan()
+    public void BattleDiscard_NoDeckTooManyCardsOrLandsraadBan_RejectedOrNoneSuggested()
     {
         var game = DuringHarkonnenTurn();
         game.Execute(new StartBattle(Attacker.Harkonnen, BattleTarget.AtreidesLegion));
@@ -146,7 +146,7 @@ public class BattleTests
     }
 
     [Test]
-    public void AVictoriousHarkonnenAttackDestroysTheSietchAndDrawsANewTarget()
+    public void EndBattle_HarkonnensWinAtASietch_DestroysTheSietchAndDrawsANewTarget()
     {
         var game = DuringHarkonnenTurn();
         var target = Target(game);
@@ -167,7 +167,7 @@ public class BattleTests
     }
 
     [Test]
-    public void ARetreatAlsoLosesTheSietch()
+    public void EndBattle_AtreidesRetreatFromASietch_LosesTheSietch()
     {
         var game = DuringHarkonnenTurn();
         game.Execute(new StartBattle(Attacker.Harkonnen, BattleTarget.Sietch, Target(game)));
@@ -180,7 +180,7 @@ public class BattleTests
     [TestCase(BattleOutcome.AttackerCeased)]
     [TestCase(BattleOutcome.AttackerDestroyed)]
     [TestCase(BattleOutcome.BothDestroyed)]
-    public void TheSietchStandsUnlessTheHarkonnensWin(BattleOutcome outcome)
+    public void EndBattle_HarkonnensDoNotWinAtASietch_SietchStands(BattleOutcome outcome)
     {
         var game = DuringHarkonnenTurn();
         game.Execute(new StartBattle(Attacker.Harkonnen, BattleTarget.Sietch, Target(game)));
@@ -196,7 +196,7 @@ public class BattleTests
     }
 
     [Test]
-    public void KilledNamedLeadersGoToTheRegenerationTank()
+    public void EndBattle_NamedLeaderKilled_GoesToTheRegenerationTank()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         game.Execute(new EnterHarkonnenDie(DieFace.Deployment));
@@ -211,7 +211,7 @@ public class BattleTests
     }
 
     [Test]
-    public void TheHarkonnensNeverRetreat()
+    public void EndBattle_HarkonnensDefending_RetreatIsNotAnOption()
     {
         var game = TestGame.InActionResolution();
         game.Execute(new StartBattle(Attacker.Atreides, BattleTarget.HarkonnenLegion));
@@ -224,7 +224,7 @@ public class BattleTests
     [TestCase(SettlementKind.PyonVillage, 1)]
     [TestCase(SettlementKind.Carthag, 2)]
     [TestCase(SettlementKind.Arrakeen, 3)]
-    public void SettlementRankAddsHarkonnenDice(SettlementKind settlement, int rank)
+    public void HarkonnenDiceBeforeCards_SettlementDefended_AddsTheRankUpToSix(SettlementKind settlement, int rank)
     {
         var battle = new BattleState(Attacker.Atreides, BattleTarget.Settlement, null, settlement, false, 1, 0);
 
@@ -237,7 +237,7 @@ public class BattleTests
     }
 
     [Test]
-    public void AFallenSettlementRemindsTheAtreidesOfPrescience()
+    public void EndBattle_SettlementDestroyed_RemindsTheAtreidesOfPrescience()
     {
         var game = TestGame.InActionResolution();
         game.Execute(new StartBattle(Attacker.Atreides, BattleTarget.Settlement, Settlement: SettlementKind.Carthag));
@@ -248,7 +248,7 @@ public class BattleTests
     }
 
     [Test]
-    public void ArrakeenFallingPromptsTheSecretObjectiveCheck()
+    public void EndBattle_ArrakeenDestroyed_PromptsTheSecretObjectiveCheck()
     {
         var game = TestGame.InActionResolution();
         game.Execute(new StartBattle(Attacker.Atreides, BattleTarget.Settlement, Settlement: SettlementKind.Arrakeen));
@@ -259,7 +259,7 @@ public class BattleTests
     }
 
     [Test]
-    public void ABattleCanOnlyBeCancelledBeforeAnyRound()
+    public void CancelBattle_BeforeAndAfterTheFirstRound_AllowedOnlyBefore()
     {
         var game = TestGame.InActionResolution();
         game.Execute(new StartBattle(Attacker.Atreides, BattleTarget.HarkonnenLegion));
@@ -272,7 +272,7 @@ public class BattleTests
     }
 
     [Test]
-    public void UndoStepsBackOneRoundAndReloadKeepsTheBattle()
+    public void UndoAndReload_OpenBattle_StepsBackOneRoundAndKeepsTheBattle()
     {
         var game = DuringHarkonnenTurn();
         game.Execute(new StartBattle(Attacker.Harkonnen, BattleTarget.AtreidesLegion));
@@ -287,7 +287,7 @@ public class BattleTests
     }
 
     [Test]
-    public void GuidanceNamesTheBattleAndItsOutcomes()
+    public void BattleGuidance_HarkonnenAttackOnASietch_NamesTheBattleAndItsOutcomes()
     {
         var game = DuringHarkonnenTurn();
         var sietch = Content.Card(Target(game)).Sietch;

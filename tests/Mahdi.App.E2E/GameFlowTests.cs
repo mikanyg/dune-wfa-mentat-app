@@ -5,7 +5,7 @@ namespace Mahdi.App.E2E;
 public sealed partial class GameFlowTests(string device) : DeviceTest(device)
 {
     [Test]
-    public async Task FullRoundWithTheAppRollingTheDice()
+    public async Task GamePage_FullRoundWithTheAppRollingTheDice_ReachesRoundTwo()
     {
         await StartGameAsync(seed: 11);
         await SnapshotAsync("01-setup");
@@ -66,7 +66,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task PhysicalDiceModeGreysOutAResultWithThreeSpentDice()
+    public async Task FacePicker_ResultWithThreeSpentDice_GreyedOut()
     {
         await StartGameAsync(seed: 12, physicalDice: true);
         await AdvanceToActionsAsync();
@@ -86,7 +86,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task NamedLeaderSpecialActionCanFallBackToTheRegularAction()
+    public async Task ResultCard_NamedLeaderSpecialToggledOff_FallsBackToTheRegularAction()
     {
         await StartGameAsync(seed: 13, physicalDice: true);
         await AdvanceToActionsAsync();
@@ -107,7 +107,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task PlayerDrivenModeEntersTheTacticalCardsThePlayerDraws()
+    public async Task TacticalCardPicker_PlayerDrivenMode_EntersTheCardsThePlayerDraws()
     {
         await OpenAsync("new?seed=40");
         await Expect(ById("mode-physical")).ToContainTextAsync("Player-driven");
@@ -159,7 +159,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task DestroyingTheTargetSietchDrawsANewTarget()
+    public async Task EventSheet_TargetSietchDestroyed_DrawsANewTarget()
     {
         await StartGameAsync(seed: 14);
         await AdvanceToActionsAsync();
@@ -181,7 +181,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task HarkonnenTargetsOpensBothTacticalCards()
+    public async Task TacticalCardsSheet_OpenedFromHarkonnenTargets_ShowsBothTacticalCards()
     {
         await StartGameAsync(seed: 11);
         await AdvanceToActionsAsync();
@@ -220,7 +220,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task AddingReinforcementsShowsTheDeckOrderAndKeepsTheNextDeck()
+    public async Task EventSheet_DrawToReinforcements_ShowsTheDeckOrderAndKeepsTheNextDeck()
     {
         await StartGameAsync(seed: 20);
         await AdvanceToActionsAsync();
@@ -236,7 +236,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task UndoRevertsTheLastStep()
+    public async Task Undo_AfterARoll_RevertsTheLastStep()
     {
         await StartGameAsync(seed: 16);
         await AdvanceToActionsAsync();
@@ -251,7 +251,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task ReloadingResumesTheSavedGame()
+    public async Task GamePage_Reload_ResumesTheSavedGame()
     {
         await StartGameAsync(seed: 17);
         await AdvanceToActionsAsync();
@@ -272,7 +272,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task ThemeChoiceIsRememberedAcrossVisits()
+    public async Task ThemeToggle_DarkThemeChosen_RememberedAcrossVisits()
     {
         await StartGameAsync(seed: 18);
         await AdvanceToActionsAsync();
@@ -290,7 +290,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task StateRailCollapsesToAStripOnThePhone()
+    public async Task StateRail_OnThePhone_CollapsesToAStrip()
     {
         await StartGameAsync(seed: 19);
         await AdvanceToActionsAsync();
@@ -310,7 +310,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task PhaseStepperFollowsTheRound()
+    public async Task PhaseStepper_VehiclePlacement_FollowsTheRound()
     {
         await StartGameAsync(seed: 11);
         await Tap("confirm-phase");
@@ -334,7 +334,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     private static partial Regex DoneStep();
 
     [Test]
-    public async Task RailShowsTheTargetFirstAndTheImperiumLast()
+    public async Task StateRail_ActionResolution_ShowsTheSectionsFromStepperToImperiumInOrder()
     {
         await StartGameAsync(seed: 11);
         await AdvanceToActionsAsync();
@@ -356,7 +356,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
         ["phase-stepper", "rail-target", "rail-dice", "rail-reinforcements", "rail-leaders", "rail-imperium"];
 
     [Test]
-    public async Task RailMapShowsTheHarvestingSectorAndTheTargetSietch()
+    public async Task SectorMap_InTheRail_ShowsTheHarvestingSectorAndTheTargetSietch()
     {
         await StartGameAsync(seed: 11);
         await Expect(ById("rail-map")).ToHaveCountAsync(0); // no Tactical cards drawn yet
@@ -388,7 +388,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     private static partial Regex PinPattern();
 
     [Test]
-    public async Task CombatPowerLinkOnTheDeploymentCardOpensTheHelp()
+    public async Task CombatPowerSheet_LinkOnTheDeploymentCard_OpensTheHelp()
     {
         await StartGameAsync(seed: 21, physicalDice: true);
         await AdvanceToActionsAsync();
@@ -409,7 +409,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task CombatPowerHelpIsAvailableFromTheQuickActionsAndTheBattleSheet()
+    public async Task CombatPowerSheet_QuickActionsAndBattleSheet_OpensFromBoth()
     {
         await StartGameAsync(seed: 22);
         await AdvanceToActionsAsync();
@@ -431,7 +431,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task DeploymentLetsThePlayerChooseTheNamedLeader()
+    public async Task ResultCard_SecondDeployment_LetsThePlayerChooseTheNamedLeader()
     {
         await StartGameAsync(seed: 23, physicalDice: true);
         await AdvanceToActionsAsync();
@@ -458,7 +458,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task LeaderInReserveCanBeMarkedAsOnTheBoard()
+    public async Task LeaderChip_LeaderInReserve_CanBeMarkedAsOnTheBoard()
     {
         await StartGameAsync(seed: 24, physicalDice: true);
         await AdvanceToActionsAsync();
@@ -487,7 +487,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task DesertHazardsExplainEachHazardAndLinkToTheHitsHelp()
+    public async Task DesertHazardsCard_DesertHazardsPhase_ExplainsEachHazardAndLinksToTheHitsHelp()
     {
         await StartGameAsync(seed: 25);
         await AdvanceToActionsAsync();
@@ -531,7 +531,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     [GeneratedRegex(@"\bfocus\b")]
     private static partial Regex FocusClass();
     [Test]
-    public async Task SpiceHarvestingCorrectsMarkersAndEndOfRoundIsItsOwnScreen()
+    public async Task SpicePanel_MarkerCorrected_SpendingFollowsAndEndOfRoundIsItsOwnScreen()
     {
         await StartGameAsync(seed: 26);
         await AdvanceToActionsAsync();

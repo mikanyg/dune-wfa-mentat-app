@@ -13,7 +13,7 @@ public class DesertHazardHelpTests
     [TestCase(HazardAttack.CoriolisStorm, 2)]
     [TestCase(HazardAttack.Sandworm, 4)]
     [TestCase(HazardAttack.WildMaker, 6)]
-    public void DiceRolledPerAttack(HazardAttack attack, int dice)
+    public void Dice_EachHazardAttack_RollsTheRulebookCount(HazardAttack attack, int dice)
     {
         using (Assert.EnterMultipleScope())
         {
@@ -26,7 +26,7 @@ public class DesertHazardHelpTests
     [TestCase(HazardTerrain.Desert, 1, 1, 1, 2)]
     [TestCase(HazardTerrain.MinorErgOrPlateau, 0, 1, 1, 1)]
     [TestCase(HazardTerrain.DeepDesert, 2, 0, 2, 4)]
-    public void SwordsAreOneHitAndSpecialsDependOnTheTerrain(HazardTerrain terrain, int perSpecial, int swords, int specials, int hits)
+    public void Hits_SwordsAndSpecialsOnATerrain_SwordIsOneHitAndSpecialsDependOnTheTerrain(HazardTerrain terrain, int perSpecial, int swords, int specials, int hits)
     {
         using (Assert.EnterMultipleScope())
         {
@@ -37,7 +37,7 @@ public class DesertHazardHelpTests
     }
 
     [Test]
-    public void EveryDieResultIsExplainedAndShieldsDoNothing()
+    public void DieResults_EveryCombatDieFace_ExplainedAndShieldsDoNothing()
     {
         using (Assert.EnterMultipleScope())
         {
@@ -47,7 +47,7 @@ public class DesertHazardHelpTests
     }
 
     [Test]
-    public void WorkedExampleAppliesOneStepPerHit()
+    public void ExampleHits_WorkedExample_AppliesOneStepPerHit()
     {
         using (Assert.EnterMultipleScope())
         {
@@ -59,7 +59,7 @@ public class DesertHazardHelpTests
     }
 
     [Test]
-    public void ExposedAreasExcludeMountainsAndTheCentralPlateaus()
+    public void ExposedAreas_DesertHazardHelp_ExcludeMountainsAndTheCentralPlateaus()
     {
         using (Assert.EnterMultipleScope())
         {
@@ -71,7 +71,7 @@ public class DesertHazardHelpTests
     }
 
     [Test]
-    public void OutOfRangeValuesAreRejected()
+    public void HazardRules_OutOfRangeValue_Throws()
     {
         using (Assert.EnterMultipleScope())
         {

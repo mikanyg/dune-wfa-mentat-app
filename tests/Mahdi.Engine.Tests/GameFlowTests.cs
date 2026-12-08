@@ -8,7 +8,7 @@ namespace Mahdi.Engine.Tests;
 public class GameFlowTests
 {
     [Test]
-    public void SetupStartsRoundOneWithTacticalCardsAndReinforcements()
+    public void CompleteSetup_NewGame_StartsRoundOneWithTacticalCardsAndReinforcements()
     {
         var game = TestGame.New();
 
@@ -25,7 +25,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void PhasesFollowTheRoundSequence()
+    public void Phases_FullRound_FollowTheRoundSequence()
     {
         var game = TestGame.InActionResolution();
         using (Assert.EnterMultipleScope())
@@ -53,7 +53,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void ActionResolutionEndsWhenTheLastHarkonnenDieIsSpent()
+    public void ActionResolution_LastHarkonnenDieSpent_Ends()
     {
         var game = TestGame.InActionResolution();
 
@@ -76,7 +76,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void NoFaceIsEverUsedMoreThanThreeTimes([Range(1, 25)] int seed)
+    public void SpendAllDice_AnySeed_NoFaceUsedMoreThanThreeTimes([Range(1, 25)] int seed)
     {
         var game = TestGame.InActionResolution(seed: seed);
 
@@ -87,7 +87,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void PhysicalModeRejectsABlockedFace()
+    public void EnterHarkonnenDie_BlockedFaceInPhysicalMode_Rejected()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
         for (var i = 0; i < 3; i++)
@@ -104,7 +104,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void PhysicalModeCannotUseTheVirtualRoll()
+    public void RollHarkonnenDie_PhysicalMode_Rejected()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
@@ -112,7 +112,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void DiceModeCanBeChangedMidGame()
+    public void ChangeDiceMode_MidGame_LetsTheAppRoll()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
@@ -123,7 +123,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void TruthtranceForcesTheNextResult()
+    public void PlayTruthtrance_ChosenFace_ForcesTheNextResult()
     {
         var game = TestGame.InActionResolution(DiceMode.Physical);
 
@@ -140,7 +140,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void BeneGesseritTokenGivesSupremacyWhenNoDieIsSetAside()
+    public void GainBeneGesserit_NoDieSetAside_GivesSupremacy()
     {
         // All markers start on the top step, so no die is on The Spice Must Flow board.
         var game = TestGame.InActionResolution();
@@ -156,7 +156,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void BeneGesseritTokenAddsAnUnusedDieWhenOneIsSetAside()
+    public void GainBeneGesserit_DieSetAside_AddsAnUnusedDie()
     {
         var game = TestGame.InActionResolution();
         TestGame.SpendAllDice(game);
@@ -180,7 +180,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void DroppedMarkersActivateTheirBans()
+    public void HarvestSpice_MarkersDropped_ActivatesTheirBans()
     {
         var game = TestGame.InActionResolution();
         TestGame.SpendAllDice(game);
@@ -196,7 +196,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void SpacingGuildBanBlocksReinforcementsFromVoluntaryReveals()
+    public void VoluntaryReveal_SpacingGuildBanActive_Rejected()
     {
         var game = TestGame.InActionResolution();
         game.Execute(new VoluntaryReveal());
@@ -211,7 +211,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void LandsraadBanBlocksReinforcementDiscards()
+    public void DiscardReinforcements_LandsraadBanActive_Rejected()
     {
         var game = TestGame.InActionResolution();
         game.Execute(new DiscardReinforcements(1));
@@ -225,7 +225,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void DrawingIntoReinforcementsDoesNotChangeTheNextDeck()
+    public void DrawToReinforcements_FacedownDraws_KeepsTheNextDeck()
     {
         // The next deck follows the top of the Harkonnen discard pile, which a facedown draw does not change.
         var game = TestGame.InActionResolution();
@@ -242,14 +242,14 @@ public class GameFlowTests
     }
 
     [Test]
-    public void MultiCardDrawsAlternateDecksStartingFromTheNextDeck()
+    public void DrawOrder_MultiCardDraw_AlternatesDecksStartingFromTheNextDeck()
     {
         Assert.That(GameReducer.DrawOrder(PlanningDeck.Corrino, 3),
             Is.EqualTo(new[] { PlanningDeck.Corrino, PlanningDeck.Harkonnen, PlanningDeck.Corrino }));
     }
 
     [Test]
-    public void DiscardingReinforcementsSetsTheNextDeckFromTheLastDiscardedCard()
+    public void DiscardReinforcements_LastDiscardedDeckGiven_SetsTheNextDeckFromIt()
     {
         var game = TestGame.InActionResolution();
 
@@ -262,7 +262,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void DrawCountMustBeReasonable()
+    public void ReinforcementDraws_ZeroOrTooManyCards_Rejected()
     {
         var game = TestGame.InActionResolution();
 
@@ -271,7 +271,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void SavesWithTheLegacyReinforcementEventStillReplay()
+    public void FromSave_LegacyReinforcementAddedEvent_StillReplays()
     {
         var game = TestGame.InActionResolution(seed: 3);
         var legacy = game.ToSave();
@@ -287,7 +287,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void DestroyingTheTargetSietchDrawsANewTarget()
+    public void DestroySietch_TargetSietch_DrawsANewTarget()
     {
         var game = TestGame.InActionResolution();
         var target = game.State.Tactical.TargetCardId!;
@@ -303,7 +303,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void TenSupremacyEndsTheGameWithAHarkonnenVictory()
+    public void DestroySietch_SupremacyReachesTen_EndsTheGameWithAHarkonnenVictory()
     {
         var game = TestGame.InActionResolution();
 
@@ -325,7 +325,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void AtreidesVictoryEndsTheGame()
+    public void DeclareAtreidesVictory_DuringPlay_EndsTheGame()
     {
         var game = TestGame.InActionResolution();
 
@@ -335,7 +335,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void UndoRevertsOneCommand()
+    public void Undo_AfterTwoCommands_RevertsOneCommandAtATime()
     {
         var game = TestGame.InActionResolution();
         var before = game.State;
@@ -350,7 +350,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void UndoneRollRepeatsTheSameResult()
+    public void RollHarkonnenDie_AfterUndo_RepeatsTheSameResult()
     {
         var game = TestGame.InActionResolution(seed: 7);
         game.Execute(new RollHarkonnenDie());
@@ -363,7 +363,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void SaveAndLoadRestoresTheSameState()
+    public void FromSave_SavedMidTurn_RestoresTheSameState()
     {
         var game = TestGame.New(seed: 99);
         TestGame.AdvanceToRound(game, 3);
@@ -387,7 +387,7 @@ public class GameFlowTests
     }
 
     [Test]
-    public void SameSeedGivesTheSameGame()
+    public void NewGame_SameSeed_GivesTheSameGame()
     {
         var a = TestGame.New(seed: 5);
         var b = TestGame.New(seed: 5);

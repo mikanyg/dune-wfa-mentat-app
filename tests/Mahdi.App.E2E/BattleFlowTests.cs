@@ -46,7 +46,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
         Expect(ById("battle-title")).ToHaveTextAsync($"Battle · Round {round}");
 
     [Test]
-    public async Task FeydRauthasSpecialAttackIsNotASurpriseAttack()
+    public async Task BattleSheet_FeydRauthasSpecial_IsNotASurpriseAttack()
     {
         await StartGameAsync(seed: 32, physicalDice: true);
         await AdvanceToActionsAsync();
@@ -87,7 +87,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task HarkonnenAttackOnASietchOverThreeRoundsDestroysIt()
+    public async Task BattleSheet_HarkonnenAttackOnASietchOverThreeRounds_DestroysIt()
     {
         await OpenHarkonnenBattleAsync(seed: 31);
         await Expect(ById("battle-target-Sietch")).ToHaveAttributeAsync("aria-pressed", "true");
@@ -137,7 +137,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
     [TestCase("DefenderRetreated", "1")]
     [TestCase("AttackerDestroyed", "0")]
     [TestCase("BothDestroyed", "0")]
-    public async Task HarkonnenAttackOutcomes(string outcome, string supremacy)
+    public async Task BattleSheet_HarkonnenAttackOutcome_UpdatesSupremacy(string outcome, string supremacy)
     {
         await OpenHarkonnenBattleAsync(seed: 32);
         await Tap("battle-begin");
@@ -162,7 +162,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task AtreidesAttackOnCarthagOverTwoRoundsDestroysIt()
+    public async Task BattleSheet_AtreidesAttackOnCarthagOverTwoRounds_DestroysIt()
     {
         await OpenAtreidesBattleAsync(seed: 33);
         await Expect(ById("battle-target-Sietch")).ToHaveCountAsync(0); // the Atreides never attack Sietches
@@ -195,7 +195,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
     [TestCase("AttackerCeased")]
     [TestCase("AttackerDestroyed")]
     [TestCase("BothDestroyed")]
-    public async Task AtreidesAttackOutcomesOnALegion(string outcome)
+    public async Task BattleSheet_AtreidesAttackOnALegionOutcome_ClosesWithoutSupremacy(string outcome)
     {
         await OpenAtreidesBattleAsync(seed: 34);
         await Tap("battle-target-HarkonnenLegion");
@@ -212,7 +212,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task AKilledNamedLeaderGoesToTheRegenerationTank()
+    public async Task BattleSheet_NamedLeaderKilled_GoesToTheRegenerationTank()
     {
         // Deploy Beast Rabban first, then the Atreides destroy his Legion.
         await StartGameAsync(seed: 35, physicalDice: true);
@@ -232,7 +232,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task ArrakeenFallingPromptsTheSecretObjectiveCheck()
+    public async Task BattleSheet_ArrakeenDestroyed_PromptsTheSecretObjectiveCheck()
     {
         await OpenAtreidesBattleAsync(seed: 36);
         await Tap("battle-target-Settlement");
@@ -247,7 +247,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task TheAttackerCanBeSwitchedForCardEffects()
+    public async Task BattleSheet_AttackerSwitchedForCardEffects_OffersTheOtherSidesTargets()
     {
         await OpenHarkonnenBattleAsync(seed: 37);
         await Expect(ById("battle-target-Settlement")).ToHaveCountAsync(0);
@@ -260,7 +260,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task AnOpenBattleSurvivesMinimisingReloadingAndUndo()
+    public async Task BattleBar_MinimiseReloadAndUndo_OpenBattleSurvives()
     {
         await OpenHarkonnenBattleAsync(seed: 38);
         await Tap("battle-target-AtreidesLegion");
@@ -284,7 +284,7 @@ public sealed partial class BattleFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
-    public async Task ABattleStartedByMistakeCanBeCancelled()
+    public async Task BattleSheet_StartedByMistake_CanBeCancelled()
     {
         await OpenAtreidesBattleAsync(seed: 39);
         await Tap("battle-begin");

@@ -15,7 +15,7 @@ public class PhaseLabelTests
     [TestCase(Phase.SpiceHarvesting, "Phase 4: Spice Harvesting (Harkonnen)")]
     [TestCase(Phase.EndOfRound, "End of Round")]
     [TestCase(Phase.Setup, "Setup")]
-    public void PhasesAreNamedAsInTheRulebook(Phase phase, string expected) =>
+    public void FullTitle_EachPhase_IsNamedAsInTheRulebook(Phase phase, string expected) =>
         Assert.That(PhaseLabel.For(phase).FullTitle, Is.EqualTo(expected));
 
     [TestCase(Phase.RoundStart, "Start Round", "S")]
@@ -24,7 +24,7 @@ public class PhaseLabelTests
     [TestCase(Phase.DesertHazards, "3: Hazards", "3")]
     [TestCase(Phase.SpiceHarvesting, "4: Harvest", "4")]
     [TestCase(Phase.EndOfRound, "End Round", "E")]
-    public void NarrowScreensUseShortNamesAndBadges(Phase phase, string shortTitle, string badge)
+    public void ShortTitleAndBadge_EachRoundPhase_UseShortNamesForNarrowScreens(Phase phase, string shortTitle, string badge)
     {
         var label = PhaseLabel.For(phase);
         using (Assert.EnterMultipleScope())
@@ -35,11 +35,11 @@ public class PhaseLabelTests
     }
 
     [Test]
-    public void TheStepperListsTheRoundInOrder() =>
+    public void RoundPhases_StepperBadges_ListTheRoundInOrder() =>
         Assert.That(PhaseLabel.RoundPhases.Select(p => PhaseLabel.For(p).Badge), Is.EqualTo(StepperBadges).AsCollection);
 
     [Test]
-    public void OnlyThePlayedPhasesAreNumbered()
+    public void Number_EveryPhase_OnlyThePlayedPhasesAreNumbered()
     {
         var numbers = Enum.GetValues<Phase>().Select(p => PhaseLabel.For(p).Number).OfType<int>();
         Assert.That(numbers, Is.EqualTo(PhaseNumbers).AsCollection);
