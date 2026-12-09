@@ -49,7 +49,7 @@ E2E screenshots go to `tests/Mahdi.App.E2E/bin/<config>/net11.0/screenshots/<dev
 - Interactive elements carry `data-testid`; E2E tests select only by test id. Boolean ARIA state attributes go through `AriaBool(...)` (Blazor would otherwise render `true` as an empty value). State is exposed via attributes such as `data-phase`, `data-count` and `data-value`.
 - Main action buttons stay sticky at the bottom (E2E asserts `ToBeInViewportAsync`).
 - `TreatWarningsAsErrors` is on (see `Directory.Build.props`).
-- Logging from .NET code goes through `ILogger<T>` injected in the constructor, with `[LoggerMessage]` source-generated methods (the class becomes `partial`); pass the exception so the stack trace is kept. Never write to the console with `Console.*`. Blazor WebAssembly sends `ILogger` output to the browser console. JavaScript in `wwwroot/js` keeps using `console.*`.
+- Logging from .NET code goes through `ILogger<T>` injected in the constructor, with plain calls such as `logger.LogWarning(ex, "Could not read the theme")`: pass the exception so the stack trace is kept, and keep the message constant (no interpolation). Never write to the console with `Console.*`. Blazor WebAssembly sends `ILogger` output to the browser console. JavaScript in `wwwroot/js` keeps using `console.*`.
 - Commit in natural phases (feature, then tests, then separate `Fix: ...` commits). Commit messages end with the Co-Authored-By attribution line.
 - Shell heredocs containing larger C#/Razor/CSS content have failed in this environment's Bash tool; write files with the file tools instead.
 

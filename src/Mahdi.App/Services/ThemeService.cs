@@ -11,7 +11,7 @@ public enum ThemePreference
 }
 
 /// <summary>Light "Desert Parchment" or dark "Arrakis Night", following the system unless overridden.</summary>
-public sealed partial class ThemeService(IJSRuntime js, ILogger<ThemeService> logger)
+public sealed class ThemeService(IJSRuntime js, ILogger<ThemeService> logger)
 {
     public ThemePreference Preference { get; private set; } = ThemePreference.System;
 
@@ -30,7 +30,7 @@ public sealed partial class ThemeService(IJSRuntime js, ILogger<ThemeService> lo
         catch (JSException ex)
         {
             // Without app.js the page keeps its default theme; the game itself does not depend on it.
-            LogReadFailed(logger, ex);
+            logger.LogWarning(ex, "Could not read the theme");
         }
 
         Changed?.Invoke();
@@ -48,15 +48,9 @@ public sealed partial class ThemeService(IJSRuntime js, ILogger<ThemeService> lo
         }
         catch (JSException ex)
         {
-            LogApplyFailed(logger, ex);
+            logger.LogWarning(ex, "Could not apply the theme");
         }
 
         Changed?.Invoke();
     }
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not read the theme")]
-    private static partial void LogReadFailed(ILogger logger, Exception exception);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not apply the theme")]
-    private static partial void LogApplyFailed(ILogger logger, Exception exception);
 }

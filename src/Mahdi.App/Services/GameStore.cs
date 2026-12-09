@@ -5,7 +5,7 @@ using Microsoft.JSInterop;
 namespace Mahdi.App.Services;
 
 /// <summary>Keeps the current game in the browser's localStorage (seed plus event history).</summary>
-public sealed partial class GameStore(IJSRuntime js, ILogger<GameStore> logger)
+public sealed class GameStore(IJSRuntime js, ILogger<GameStore> logger)
 {
     public const string Key = "mahdi.save.v1";
 
@@ -19,7 +19,7 @@ public sealed partial class GameStore(IJSRuntime js, ILogger<GameStore> logger)
         catch (JSException ex)
         {
             // app.js already returns null when localStorage is unavailable; this only happens if the script fails.
-            LogReadFailed(logger, ex);
+            logger.LogWarning(ex, "Could not read the saved game");
             return null;
         }
 
@@ -49,14 +49,8 @@ public sealed partial class GameStore(IJSRuntime js, ILogger<GameStore> logger)
         }
         catch (JSException ex)
         {
-            LogWriteFailed(logger, ex);
+            logger.LogError(ex, "Could not save the game");
             return false;
         }
     }
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not read the saved game")]
-    private static partial void LogReadFailed(ILogger logger, Exception exception);
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "Could not save the game")]
-    private static partial void LogWriteFailed(ILogger logger, Exception exception);
 }
