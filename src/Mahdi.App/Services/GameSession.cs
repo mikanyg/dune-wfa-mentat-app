@@ -4,6 +4,7 @@ using Mahdi.Engine.Content;
 using Mahdi.Engine.Guidance;
 using Mahdi.Engine.Model;
 using Mahdi.Engine.Persistence;
+using Microsoft.Extensions.Logging;
 
 namespace Mahdi.App.Services;
 
@@ -11,7 +12,7 @@ namespace Mahdi.App.Services;
 /// The single source of truth for the UI: holds the current game, executes commands, saves after
 /// every change and notifies components when the state changes.
 /// </summary>
-public sealed class GameSession(GameStore store)
+public sealed partial class GameSession(GameStore store, ILogger<GameSession> logger)
 {
     private Task? loading;
     private Task saving = Task.CompletedTask;
@@ -105,7 +106,7 @@ public sealed class GameSession(GameStore store)
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // A save that no longer replays (for example after a rules fix) must not block the app.
-            await Console.Error.WriteLineAsync($"Could not restore the saved game: {ex.Message}");
+            LogRestoreFailed(logger, ex);
             Game = null;
         }
 
@@ -134,7 +135,13 @@ public sealed class GameSession(GameStore store)
         }
         catch (Exception ex)
         {
-            await Console.Error.WriteLineAsync($"Could not save the game: {ex.Message}");
+            LogSaveFailed(logger, ex);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not restore the saved game")]
+    private static partial void LogRestoreFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Could not save the game")]
+    private static partial void LogSaveFailed(ILogger logger, Exception exception);
 }

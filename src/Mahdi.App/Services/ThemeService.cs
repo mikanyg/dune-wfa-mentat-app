@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
 namespace Mahdi.App.Services;
@@ -10,7 +11,7 @@ public enum ThemePreference
 }
 
 /// <summary>Light "Desert Parchment" or dark "Arrakis Night", following the system unless overridden.</summary>
-public sealed class ThemeService(IJSRuntime js)
+public sealed partial class ThemeService(IJSRuntime js, ILogger<ThemeService> logger)
 {
     public ThemePreference Preference { get; private set; } = ThemePreference.System;
 
@@ -29,7 +30,7 @@ public sealed class ThemeService(IJSRuntime js)
         catch (JSException ex)
         {
             // Without app.js the page keeps its default theme; the game itself does not depend on it.
-            await Console.Error.WriteLineAsync($"Could not read the theme: {ex.Message}");
+            LogReadFailed(logger, ex);
         }
 
         Changed?.Invoke();
@@ -47,9 +48,15 @@ public sealed class ThemeService(IJSRuntime js)
         }
         catch (JSException ex)
         {
-            await Console.Error.WriteLineAsync($"Could not apply the theme: {ex.Message}");
+            LogApplyFailed(logger, ex);
         }
 
         Changed?.Invoke();
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not read the theme")]
+    private static partial void LogReadFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not apply the theme")]
+    private static partial void LogApplyFailed(ILogger logger, Exception exception);
 }
