@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
 namespace Mahdi.App.Services;
@@ -10,7 +11,7 @@ public enum ThemePreference
 }
 
 /// <summary>Light "Desert Parchment" or dark "Arrakis Night", following the system unless overridden.</summary>
-public sealed class ThemeService(IJSRuntime js)
+public sealed class ThemeService(IJSRuntime js, ILogger<ThemeService> logger)
 {
     public ThemePreference Preference { get; private set; } = ThemePreference.System;
 
@@ -20,9 +21,18 @@ public sealed class ThemeService(IJSRuntime js)
 
     public async Task InitializeAsync()
     {
-        var stored = await js.InvokeAsync<string>("mahdi.getThemePreference");
-        Preference = Enum.TryParse<ThemePreference>(stored, ignoreCase: true, out var preference) ? preference : ThemePreference.System;
-        IsDark = await js.InvokeAsync<string>("mahdi.initTheme") == "dark";
+        try
+        {
+            var stored = await js.InvokeAsync<string>("mahdi.getThemePreference");
+            Preference = Enum.TryParse<ThemePreference>(stored, ignoreCase: true, out var preference) ? preference : ThemePreference.System;
+            IsDark = await js.InvokeAsync<string>("mahdi.initTheme") == "dark";
+        }
+        catch (JSException ex)
+        {
+            // Without app.js the page keeps its default theme; the game itself does not depend on it.
+            logger.LogWarning(ex, "Could not read the theme");
+        }
+
         Changed?.Invoke();
     }
 
@@ -31,8 +41,16 @@ public sealed class ThemeService(IJSRuntime js)
 
     public async Task SetAsync(ThemePreference preference)
     {
-        Preference = preference;
-        IsDark = await js.InvokeAsync<string>("mahdi.setThemePreference", preference.ToString().ToLowerInvariant()) == "dark";
+        try
+        {
+            IsDark = await js.InvokeAsync<string>("mahdi.setThemePreference", preference.ToString().ToLowerInvariant()) == "dark";
+            Preference = preference;
+        }
+        catch (JSException ex)
+        {
+            logger.LogWarning(ex, "Could not apply the theme");
+        }
+
         Changed?.Invoke();
     }
 }

@@ -23,6 +23,12 @@
       }
     },
     {
+      "route": "/_framework/blazor.webassembly.js*",
+      "headers": {
+        "cache-control": "no-cache"
+      }
+    },
+    {
       "route": "/_framework/*",
       "headers": {
         "cache-control": "public, max-age=604800"

@@ -1,6 +1,6 @@
 # Harkonnen Mentat
 
-Companion app for the Mahdi Solo Mode of *Dune: War for Arrakis*. The player runs House Atreides on the physical board; the app runs the Harkonnen automa. Blazor WebAssembly PWA (.NET 10), no server, state in localStorage. Live at https://thankful-hill-01b04ab03.3.azurestaticapps.net.
+Companion app for the Mahdi Solo Mode of *Dune: War for Arrakis*. The player runs House Atreides on the physical board; the app runs the Harkonnen automa. Blazor WebAssembly PWA (.NET 11), no server, state in localStorage. Live at https://thankful-hill-01b04ab03.3.azurestaticapps.net.
 
 ## Core design constraint
 
@@ -33,14 +33,14 @@ The app **cannot see the board**. It owns everything off the map (dice and Tacti
 ## Commands
 
 ```pwsh
-dotnet run --project src/Mahdi.App                       # dev server
+dotnet run --project src/Mahdi.App                       # dev server (Blazor Gateway host, http://localhost:5275)
 dotnet test tests/Mahdi.Engine.Tests                     # unit tests
-pwsh tests/Mahdi.App.E2E/bin/Debug/net10.0/playwright.ps1 install webkit   # once, after building the E2E project
+pwsh tests/Mahdi.App.E2E/bin/Debug/net11.0/playwright.ps1 install webkit   # once, after building the E2E project
 dotnet test tests/Mahdi.App.E2E                          # E2E (publishes the app itself, about 1 min)
 dotnet test DuneMahdiSolo.slnx                           # everything
 ```
 
-E2E screenshots go to `tests/Mahdi.App.E2E/bin/<config>/net10.0/screenshots/<device>/`. Set `MAHDI_E2E_SITE` to a published `wwwroot` folder to skip publishing.
+E2E screenshots go to `tests/Mahdi.App.E2E/bin/<config>/net11.0/screenshots/<device>/`. Set `MAHDI_E2E_SITE` to a published `wwwroot` folder to skip publishing.
 
 ## Conventions
 
@@ -49,6 +49,7 @@ E2E screenshots go to `tests/Mahdi.App.E2E/bin/<config>/net10.0/screenshots/<dev
 - Interactive elements carry `data-testid`; E2E tests select only by test id. Boolean ARIA state attributes go through `AriaBool(...)` (Blazor would otherwise render `true` as an empty value). State is exposed via attributes such as `data-phase`, `data-count` and `data-value`.
 - Main action buttons stay sticky at the bottom (E2E asserts `ToBeInViewportAsync`).
 - `TreatWarningsAsErrors` is on (see `Directory.Build.props`).
+- Logging from .NET code goes through `ILogger<T>` injected in the constructor, with plain calls such as `logger.LogWarning(ex, "Could not read the theme")`: pass the exception so the stack trace is kept, and keep the message constant (no interpolation). Never write to the console with `Console.*`. Blazor WebAssembly sends `ILogger` output to the browser console. JavaScript in `wwwroot/js` keeps using `console.*`.
 - Commit in natural phases (feature, then tests, then separate `Fix: ...` commits). Commit messages end with the Co-Authored-By attribution line.
 - Shell heredocs containing larger C#/Razor/CSS content have failed in this environment's Bash tool; write files with the file tools instead.
 
@@ -71,4 +72,4 @@ Base game only. The Spacing Guild and Desert War rulebooks state they are not co
 
 ## Deployment
 
-Pushing to `main` or opening a pull request triggers `.github/workflows/azure-static-web-apps.yml`. Two jobs run in parallel: `test` (unit tests, then E2E) and `sonarcloud` (SonarScanner for .NET with engine coverage, waiting for the quality gate via `sonar.qualitygate.wait=true`). `deploy` runs only after both pass: `dotnet publish`, then `Azure/static-web-apps-deploy` (pinned SHA, `publish/wwwroot`, `skip_app_build`). `main` deploys to production, pull requests to preview environments. Changes only to Markdown, `docs/` or `.claude/` skip the pipeline. Azure resources: Static Web App `harkonnen-mentat` (Free, West Europe) in resource group `rg-harkonnen-mentat`; the GitHub secret `AZURE_STATIC_WEB_APPS_API_TOKEN` holds its deploy token. `wwwroot/staticwebapp.config.json` holds the SPA fallback and cache headers.
+Pushing to `main` or opening a pull request triggers `.github/workflows/azure-static-web-apps.yml`. Two jobs run in parallel: `test` (unit tests, then E2E) and `sonarcloud` (SonarScanner for .NET with engine coverage, waiting for the quality gate via `sonar.qualitygate.wait=true`). `deploy` runs only after both pass: `dotnet publish`, then `Azure/static-web-apps-deploy` (pinned SHA, `publish/wwwroot`, `skip_app_build`). `main` deploys to production, pull requests to preview environments. Changes only to Markdown, `docs/` or `.claude/` skip the pipeline. Azure resources: Static Web App `harkonnen-mentat` (Free, West Europe) in resource group `rg-harkonnen-mentat`; the GitHub secret `AZURE_STATIC_WEB_APPS_API_TOKEN` holds its deploy token. `wwwroot/staticwebapp.config.json` holds the SPA fallback and cache headers (since .NET 11 `_framework/blazor.webassembly.js` is published without a fingerprint, so it is served `no-cache` while the rest of `_framework` is cached for 7 days).
