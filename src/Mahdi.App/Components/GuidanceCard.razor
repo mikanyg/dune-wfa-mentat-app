@@ -30,7 +30,7 @@
                     @if (!step.Details.IsEmpty)
                     {
                         <details class="step-details">
-                            <summary>Tie-breakers and details</summary>
+                            <summary data-testid="step-details-toggle">@(step.DetailsLabel ?? "Tie-breakers and details")</summary>
                             <ul>
                                 @foreach (var detail in step.Details)
                                 {
