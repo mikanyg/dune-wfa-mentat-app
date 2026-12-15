@@ -65,6 +65,8 @@ E2E screenshots go to `tests/Mahdi.App.E2E/bin/<config>/net11.0/screenshots/<dev
 - Deck alternation follows the top of the Harkonnen discard pile (next deck = the other deck; House Harkonnen when the pile is empty). Facedown draws into Reinforcements alternate within the draw but do not change the next deck; battle discards ask for the deck of the last discarded card. After a regular Mentat result the next deck stays the same (2 cards alternate); after the Hawat or Mohiam special it flips. The legacy `ReinforcementAdded` event (flips the deck) is kept only so old saves replay.
 - Baron Harkonnen's special upgrades only the top House effect (3 Elite Units instead of 2); the solo House Action still applies both effects, so 1 Harvester and 1 Ornithopter are placed too (rulebook p. 40, reported by a player).
 - Deployment names one Named Leader in reserve (Rabban/Feyd first); others are listed as "if you can, you choose".
+- A Planning card can bring Feyd-Rautha into play before Supremacy 6 (More events: "Feyd-Rautha enters play", `BringLeaderIntoPlay`); Beast Rabban is removed at once (rulebook p. 32) and reaching step 6 later changes nothing. Only Feyd is offered for now; the command takes a `LeaderId` for other cards later (reported by players on BGG).
+- Harkonnen Starting Deployment tokens are placed and revealed in the Settlements at setup as in a 2-player game, then pooled (pp. 37 and 42, confirmed by the game's developer on BGG).
 
 ## Scope
 
