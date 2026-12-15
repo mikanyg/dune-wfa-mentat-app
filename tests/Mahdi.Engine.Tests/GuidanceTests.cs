@@ -120,6 +120,76 @@ public class GuidanceTests
     }
 
     [Test]
+    public void Turn_MentatResult_StepsExpandToTheCriteriaTheyName()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+
+        game.Execute(new EnterHarkonnenDie(DieFace.Mentat));
+        var steps = Builder.Turn(game.State).Steps;
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(steps[0].DetailsLabel, Is.EqualTo("Show the criteria"));
+            Assert.That(steps[0].Details, Has.Some.Contains("Deploy in the Settlement containing the Legion with the highest Combat Power"));
+            Assert.That(steps[0].Details, Has.Some.Contains("impassable borders"));
+            Assert.That(steps[1].DetailsLabel, Is.EqualTo("Show the House criteria"));
+            Assert.That(steps[1].Details, Has.Some.Contains("closest to a Sietch"));
+            Assert.That(steps[2].DetailsLabel, Is.EqualTo("Show the Vehicle Placement rules"));
+            Assert.That(steps[2].Details, Has.Some.Contains("Harvesters in the"));
+            Assert.That(steps[2].Details, Has.Some.Contains("Ornithopters in unoccupied Air Zones"));
+        }
+    }
+
+    [TestCase(DieFace.Strategy)]
+    [TestCase(DieFace.Leadership)]
+    public void Turn_MilitaryResult_NotesSayHarkonnensIgnoreImpassableBorders(DieFace face)
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+
+        game.Execute(new EnterHarkonnenDie(face));
+        var guidance = Builder.Turn(game.State);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(guidance.Notes, Has.Some.Contains("ignore impassable borders"));
+            Assert.That(guidance.Steps[2].DetailsLabel, Is.EqualTo("Movement rules and tie-breakers"));
+            Assert.That(guidance.Steps[2].Details, Has.Some.Contains("If the pool is empty, reveal 1 black and 1 silver token"));
+        }
+    }
+
+    [Test]
+    public void Turn_HouseResult_NotesSayTokensAreRevealedWhenUnitsAreReplaced()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+
+        game.Execute(new EnterHarkonnenDie(DieFace.House));
+
+        Assert.That(Builder.Turn(game.State).Alternative!.Notes, Has.Some.Contains("Deployment tokens in a Legion must be revealed"));
+    }
+
+    [Test]
+    public void Combat_HarkonnenBattle_NotesExplainRevealingDeploymentTokens()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+
+        Assert.That(GuidanceBuilder.Combat(game.State).Notes, Has.Some.Contains("Reveal the Harkonnen Deployment tokens"));
+    }
+
+    [Test]
+    public void RoundNotes_FirstRoundOnly_ExplainRevealingDeploymentTokens()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+        game.Execute(new StartBattle(Attacker.Atreides, BattleTarget.HarkonnenLegion));
+        var first = game.State.Battle!;
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(BattleGuidance.RoundNotes(first), Has.Some.Contains("Reveal the Harkonnen Deployment tokens"));
+            Assert.That(BattleGuidance.RoundNotes(first with { Round = 2 }), Has.None.Contains("Reveal the Harkonnen Deployment tokens"));
+        }
+    }
+
+    [Test]
     public void RoundStart_FirstRound_AtreidesDrawPlanningCardsBeforePrescienceCards()
     {
         var game = TestGame.New();
@@ -176,6 +246,22 @@ public class GuidanceTests
         {
             Assert.That(guidance.Steps.Select(s => s.Text), Has.Some.Contains("Baron Harkonnen, Beast Rabban and Captain Aramsham"));
             Assert.That(guidance.Notes, Has.Some.Contains("If you can, you choose"));
+        }
+    }
+
+    [Test]
+    public void Setup_HarkonnenDeploymentTokens_RevealedInTheSettlementsBeforeTheyArePooled()
+    {
+        var steps = GuidanceBuilder.Setup().Steps.Select(s => s.Text).ToList();
+        var reveal = steps.FindIndex(s => s.Contains("1 black and 1 silver Harkonnen Starting Deployment token in each Settlement"));
+        var pool = steps.FindIndex(s => s.Contains("into one pool"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(reveal, Is.GreaterThanOrEqualTo(0));
+            Assert.That(steps[reveal], Does.Contain("flip them faceup and replace them with the matching figures"));
+            Assert.That(pool, Is.GreaterThan(reveal));
+            Assert.That(GuidanceBuilder.Setup().RuleReference, Does.Contain("37").And.Contain("42"));
         }
     }
 

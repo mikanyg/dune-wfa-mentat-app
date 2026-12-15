@@ -3,6 +3,7 @@ using Mahdi.Engine.Commands;
 using Mahdi.Engine.Events;
 using Mahdi.Engine.Guidance;
 using Mahdi.Engine.Model;
+using Mahdi.Engine.Persistence;
 using Mahdi.Engine.Rules;
 
 namespace Mahdi.Engine.Tests;
@@ -291,6 +292,71 @@ public class LeaderTests
             Assert.That(game.State.Leaders[LeaderId.ThufirHawat].Status, Is.EqualTo(LeaderStatus.InReserve));
             Assert.That(game.State.Notices.Select(n => n.Text), Has.Some.Contains("Thufir Hawat enters play"));
         }
+    }
+
+    [Test]
+    public void BringLeaderIntoPlay_FeydNotInPlay_RemovesRabbanAndPutsFeydInReserve()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+
+        game.Execute(new BringLeaderIntoPlay(LeaderId.FeydRautha));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(game.State.Leaders[LeaderId.FeydRautha], Is.EqualTo(LeaderState.InReserve));
+            Assert.That(game.State.Leaders[LeaderId.BeastRabban].Status, Is.EqualTo(LeaderStatus.Removed));
+            Assert.That(game.State.Notices.Select(n => n.Text), Has.Some.Contains("Feyd-Rautha enters play"));
+            Assert.That(game.State.Notices.Select(n => n.Text), Has.Some.Contains("Beast Rabban is removed from the game"));
+        }
+    }
+
+    [Test]
+    public void BringLeaderIntoPlay_FeydAlreadyInPlay_IsRejected()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+        game.Execute(new BringLeaderIntoPlay(LeaderId.FeydRautha));
+
+        Assert.Throws<CommandRejectedException>(() => game.Execute(new BringLeaderIntoPlay(LeaderId.FeydRautha)));
+    }
+
+    [Test]
+    public void BringLeaderIntoPlay_OtherLeader_IsRejected()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+
+        Assert.Throws<CommandRejectedException>(() => game.Execute(new BringLeaderIntoPlay(LeaderId.ThufirHawat)));
+    }
+
+    [Test]
+    public void SupremacyStepSix_FeydBroughtInEarly_DoesNotEnterAgain()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+        game.Execute(new BringLeaderIntoPlay(LeaderId.FeydRautha));
+        game.Execute(new PlaceLeaderOnBoard(LeaderId.FeydRautha));
+        var target = game.State.Tactical.TargetCardId;
+
+        foreach (var card in TestGame.Content.TacticalCards.Where(c => c.Id != target).Take(2))
+        {
+            game.Execute(new DestroySietch(card.Id, 3));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(game.State.Supremacy, Is.EqualTo(6));
+            Assert.That(game.State.Leaders[LeaderId.FeydRautha].Status, Is.EqualTo(LeaderStatus.OnBoard));
+            Assert.That(game.State.Notices.Select(n => n.Text), Has.None.Contains("Feyd-Rautha enters play"));
+        }
+    }
+
+    [Test]
+    public void FromSave_FeydBroughtInEarly_ReplaysTheSameLeaders()
+    {
+        var game = TestGame.InActionResolution(DiceMode.Physical);
+        game.Execute(new BringLeaderIntoPlay(LeaderId.FeydRautha));
+
+        var loaded = Game.FromSave(TestGame.Content, SaveData.FromJson(game.ToSave().ToJson()));
+
+        Assert.That(loaded.State.Leaders, Is.EqualTo(game.State.Leaders));
     }
 
     [Test]

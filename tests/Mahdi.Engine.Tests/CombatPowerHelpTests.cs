@@ -49,4 +49,20 @@ public class CombatPowerHelpTests
             Assert.That(Help.RuleReference, Does.Contain("39"));
         }
     }
+
+    [Test]
+    public void Notes_CombatPowerHelp_CoverTheSoloBattleRules()
+    {
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Help.Notes, Has.Some.Contains("never retreat"));
+            Assert.That(Help.Notes, Has.Some.Contains("Against a Sietch the Harkonnens do not take 1 Hit to continue"));
+        }
+    }
+
+    [Test]
+    public void Notes_CombatPowerHelp_ExplainTheStackingLimit()
+    {
+        Assert.That(Help.Notes, Has.Some.Contains("Stacking limit: 6 Units per Area").And.Some.Contains("Leaders don't count"));
+    }
 }
