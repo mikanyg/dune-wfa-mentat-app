@@ -21,6 +21,9 @@ public sealed record GuidanceStep(string Text, ImmutableArray<string> Details)
     /// <summary>Shown in bold: a step the player must not miss.</summary>
     public bool Important { get; init; }
 
+    /// <summary>Text of the expandable section's toggle; null shows "Tie-breakers and details".</summary>
+    public string? DetailsLabel { get; init; }
+
     public GuidanceStep(string text)
         : this(text, [])
     {

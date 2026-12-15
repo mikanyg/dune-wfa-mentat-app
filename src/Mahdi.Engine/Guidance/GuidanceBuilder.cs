@@ -53,12 +53,13 @@ public sealed class GuidanceBuilder(GameContent content)
         [
             new("Shuffle the 8 Solo Mode Tactical cards into a facedown Tactical deck (the app draws them for you)."),
             new("Leave Sietch tokens and Atreides Deployment tokens facedown. You may inspect them at any time."),
-            new("Pool both sets of Harkonnen Starting Deployment tokens; they are placed when a Harkonnen Legion leaves a Settlement."),
+            new("As in a 2-player game, place 1 black and 1 silver Harkonnen Starting Deployment token in each Settlement, then flip them faceup and replace them with the matching figures."),
+            new("Then put both sets of Harkonnen Starting Deployment tokens into one pool. Tokens from it are placed facedown when a Harkonnen Legion leaves a Settlement."),
             new("Keep the Harkonnen Planning decks (House Harkonnen and Corrino Ally) near the board. The Harkonnens hold no hand of cards."),
             new("Leader cards in play at the start: Baron Harkonnen, Beast Rabban and Captain Aramsham."),
         ],
         ["If you can, you choose: whenever several options meet the Harkonnen criteria, pick the one that hurts the Atreides most."],
-        "Rulebook p. 37");
+        "Rulebook pp. 37 and 42");
 
     public Guidance RoundStart(GameState state)
     {
@@ -330,9 +331,21 @@ public sealed class GuidanceBuilder(GameContent content)
             "When attacking a Sietch, the Harkonnens do not need to take 1 Hit to continue the battle.",
             "If the Atreides retreat, you choose where, but empty Areas come first.",
             "Victorious Legions may advance into the attacked Area or stay where they are (FAQ).",
+            RevealTokensNote,
             CombatPowerNote,
         ],
-        "Rulebook p. 41");
+        "Rulebook pp. 41-42");
+
+    /// <summary>Harkonnen Deployment tokens in battle (rulebook p. 42).</summary>
+    internal const string RevealTokensNote =
+        "Reveal the Harkonnen Deployment tokens in the battle and replace them with their Units; over the stacking limit, remove the excess starting from the lowest Combat Power. Revealed tokens go back to the pool.";
+
+    private const string ReplaceTokensNote =
+        "Harkonnen Deployment tokens in a Legion must be revealed (and replaced with their Units) when its Units are replaced.";
+
+    private const string ImpassableNote = "Harkonnens ignore impassable borders when moving (solo, rulebook p. 41).";
+
+    private const string MovementLabel = "Movement rules and tie-breakers";
 
     private const string UnitAvailabilityNote =
         "If a Unit type is not available, use the type with the next higher Combat Power (or the next lower if none).";
@@ -357,7 +370,7 @@ public sealed class GuidanceBuilder(GameContent content)
             "Move the Legion containing Beast Rabban toward " + TargetName(state) + ", then move it again to an adjacent Area.",
             "Follow the Harkonnen Movement criteria:",
             MovementSteps(state),
-            [$"{leader.Name}'s card is spent.", "Rabban must take part in each move (FAQ)."],
+            [$"{leader.Name}'s card is spent.", "Rabban must take part in each move (FAQ).", ImpassableNote],
             "Rulebook pp. 39-41"),
         LeaderId.FeydRautha => FeydRautha(state, leader),
         LeaderId.CaptainAramsham => Deployment(
@@ -375,8 +388,8 @@ public sealed class GuidanceBuilder(GameContent content)
             "Replace 3 Elite Units on the board with 3 Sardaukar Units.",
             "Choose the Legions in this priority:",
             ReplacePriority(state),
-            [$"{leader.Name}'s card is spent."],
-            "Rulebook p. 40"),
+            [$"{leader.Name}'s card is spent.", ReplaceTokensNote],
+            "Rulebook pp. 40 and 42"),
         _ => new Guidance(leader.Name, leader.Special, null, [], [], null),
     };
 
@@ -394,6 +407,7 @@ public sealed class GuidanceBuilder(GameContent content)
         }
 
         notes.Add("An attacking Harkonnen Legion must have a greater Combat Power than the defending Atreides Legion.");
+        notes.Add(ImpassableNote);
         notes.Add(CombatPowerNote);
         AddBanNotes(state, notes);
 
@@ -415,7 +429,7 @@ public sealed class GuidanceBuilder(GameContent content)
                     "2. The Atreides Legion containing a Named Leader.",
                     "Ornithopters cannot be used to attack Legions when playing solo.",
                 ]),
-                new($"Move 2 different Legions{withLeader} toward {target}.", MovementDetails(state)),
+                new($"Move 2 different Legions{withLeader} toward {target}.", MovementDetails(state)) { DetailsLabel = MovementLabel },
             ],
             notes.ToImmutable(),
             "Rulebook pp. 39-41");
@@ -433,6 +447,7 @@ public sealed class GuidanceBuilder(GameContent content)
         notes.Add($"{leader.Name}'s card is spent.");
         notes.Add("A plain attack: the +1 Hit of the regular Leadership attack does not apply (rulebook p. 24).");
         notes.Add("Feyd-Rautha's Legion may move first to get into range; it must have a greater Combat Power than the defending Atreides Legion.");
+        notes.Add(ImpassableNote);
         notes.Add(CombatPowerNote);
         AddBanNotes(state, notes);
 
@@ -454,7 +469,7 @@ public sealed class GuidanceBuilder(GameContent content)
                     "2. The Atreides Legion containing a Named Leader.",
                     "Ornithopters cannot be used to attack Legions when playing solo.",
                 ]),
-                new($"Otherwise move Feyd-Rautha's Legion toward {target}.", MovementDetails(state)),
+                new($"Otherwise move Feyd-Rautha's Legion toward {target}.", MovementDetails(state)) { DetailsLabel = MovementLabel },
             ],
             notes.ToImmutable(),
             "Feyd-Rautha's Leader card; rulebook pp. 24, 39-41");
@@ -474,7 +489,7 @@ public sealed class GuidanceBuilder(GameContent content)
             $"Do not move Legions adjacent to {target} unless they can merge with another adjacent Harkonnen Legion into the strongest Legion closest to {target}.",
             "Path ties: end in an Area with a Harkonnen Legion below its stacking limit (move the strongest Units plus all Leaders), then closest to a Sietch, then Mountain, then Plateau or Minor Erg, then Desert or Deep Desert without Wormsign.",
             "Harkonnens ignore impassable borders in solo.",
-            "A Legion leaving a Settlement Area leaves 2 Harkonnen Deployment tokens there (1 black, 1 silver, facedown).",
+            "A Legion leaving a Settlement Area leaves 2 Harkonnen Deployment tokens there (1 black, 1 silver, facedown) from the pool. If the pool is empty, reveal 1 black and 1 silver token already on the board (your choice), place their Units, and reuse those tokens.",
         ];
     }
 
@@ -522,9 +537,18 @@ public sealed class GuidanceBuilder(GameContent content)
             $"Draw and immediately play 2 Planning cards: the first from {first}, the second from {second}.",
             "Resolve each card like this:",
             [
-                new("Deploy, move or attack: use the Deployment or Leadership and Strategy criteria."),
-                new("Place or replace Units: use the House criteria."),
-                new("Place Vehicles: use the Vehicle Placement rules."),
+                new("Deploy, move or attack: use the Deployment or Leadership and Strategy criteria.", MilitaryCriteria(state))
+                {
+                    DetailsLabel = "Show the criteria",
+                },
+                new("Place or replace Units: use the House criteria.", [.. ReplacePriority(state).Select(s => s.Text), ReplaceTokensNote])
+                {
+                    DetailsLabel = "Show the House criteria",
+                },
+                new("Place Vehicles: use the Vehicle Placement rules.", VehicleCriteria(state))
+                {
+                    DetailsLabel = "Show the Vehicle Placement rules",
+                },
                 new("Draw cards: draw them alternately and put them on the Reinforcements deck (More events: Add Reinforcements)."),
                 new("Play a card: draw and play the next card in the alternation."),
                 new($"Any other effect: make it happen as close as possible to, or toward, {TargetName(state)}."),
@@ -536,9 +560,29 @@ public sealed class GuidanceBuilder(GameContent content)
             "Rulebook p. 40");
     }
 
+    /// <summary>The Deployment, attack and movement criteria in one list, for cards resolved during a Mentat Action.</summary>
+    private ImmutableArray<string> MilitaryCriteria(GameState state)
+    {
+        var target = TargetName(state);
+        return
+        [
+            $"Deploy in the Settlement containing the Legion with the highest Combat Power, then the Settlement closest to {target}. Beast Rabban and Feyd-Rautha are deployed before other Named Leaders.",
+            $"Attack a Sietch the Legion out-powers: the highest rank first, then the greatest Combat Power difference, then without an Ornithopter, then the Target Sietch ({target}).",
+            "Attack an adjacent Atreides Legion it out-powers: the one with the highest Combat Power first, then one containing a Named Leader.",
+            .. MovementDetails(state),
+        ];
+    }
+
+    /// <summary>The Vehicle Placement order (rulebook p. 38) as one flat list.</summary>
+    private ImmutableArray<string> VehicleCriteria(GameState state) =>
+    [
+        .. VehiclePlacement(state).Steps.SelectMany(step => (IEnumerable<string>)[step.Text, .. step.Details]),
+    ];
+
     private Guidance House(GameState state, int eliteUnits = 2)
     {
         var notes = ImmutableArray.CreateBuilder<string>();
+        notes.Add(ReplaceTokensNote);
         AddBanNotes(state, notes);
         return new Guidance(
             "House",
@@ -550,7 +594,7 @@ public sealed class GuidanceBuilder(GameContent content)
                 new($"Place 1 Harvester and 1 Ornithopter using the Vehicle Placement rules (Harvester in {HarvestSectorName(state)})."),
             ],
             notes.ToImmutable(),
-            "Rulebook p. 40");
+            "Rulebook pp. 40 and 42");
     }
 
     private Guidance BaronHouse(GameState state, LeaderDefinition leader)
@@ -561,7 +605,7 @@ public sealed class GuidanceBuilder(GameContent content)
             Title = "House: Baron Harkonnen",
             Headline = "Replace 3 Regular Units with 3 Elite Units, then place 2 Vehicles (both effects, top one first).",
             Notes = [$"{leader.Name}'s card is spent.", UnitAvailabilityNote, .. house.Notes],
-            RuleReference = "Rulebook pp. 39-40",
+            RuleReference = "Rulebook pp. 39-40 and 42",
         };
     }
 

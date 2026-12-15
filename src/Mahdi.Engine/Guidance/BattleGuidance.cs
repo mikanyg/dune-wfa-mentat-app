@@ -65,6 +65,11 @@ public static class BattleGuidance
             notes.Add("Surprise Attack (Leadership): the Harkonnens score +1 Hit in this first round.");
         }
 
+        if (battle.Round == 1)
+        {
+            notes.Add(GuidanceBuilder.RevealTokensNote);
+        }
+
         if (battle.Attacker == Attacker.Harkonnen)
         {
             notes.Add("At the start of each round the Harkonnens cease attacking if their Combat Power is half or less of the defenders'.");

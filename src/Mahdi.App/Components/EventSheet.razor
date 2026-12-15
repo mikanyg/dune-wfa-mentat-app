@@ -61,6 +61,13 @@
                             <span class="tile-desc">Emperor Shaddam IV enters play</span>
                         </button>
                     }
+                    @if (State.Leaders[LeaderId.FeydRautha].Status == LeaderStatus.NotInPlay)
+                    {
+                        <button type="button" class="sheet-tile" data-testid="ev-feyd" @onclick="() => Run(new BringLeaderIntoPlay(LeaderId.FeydRautha))">
+                            <span class="tile-title">Feyd-Rautha enters play</span>
+                            <span class="tile-desc">A card brings him in early: Beast Rabban leaves the game</span>
+                        </button>
+                    }
                     <button type="button" class="sheet-tile" data-testid="ev-dice-mode"
                             @onclick="() => Run(new ChangeDiceMode(State.DiceMode == DiceMode.AppRolls ? DiceMode.Physical : DiceMode.AppRolls))">
                         <span class="tile-title">Mode: @(State.DiceMode == DiceMode.AppRolls ? "app-driven" : "player-driven")</span>

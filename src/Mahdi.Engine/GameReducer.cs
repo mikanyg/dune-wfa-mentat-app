@@ -78,6 +78,9 @@ public static class GameReducer
             Leaders = state.Leaders.SetItem(x.Leader, state.Leaders[x.Leader] with { Status = LeaderStatus.OnBoard }),
         },
         RageOvercameShaddamPlayed => EnterLeaders(content, state, LeaderEntry.WhenRageOvercameShaddamPlayed),
+        LeaderEnteredPlay x => state.Leaders[x.Leader].Status == LeaderStatus.NotInPlay
+            ? EnterLeader(content, state, content.Leader(x.Leader))
+            : state,
         NextDeckSet x => state with { NextDeck = x.Deck },
         HawatsSchemingPlayed => state.HawatsSchemingOnTable
             ? Notify(state with { HawatsSchemingOnTable = false }, NoticeKind.Important,
@@ -366,26 +369,32 @@ public static class GameReducer
         var next = state;
         foreach (var leader in content.Leaders.Where(l => l.Entry == entry && (step is null || l.EntryStep == step)))
         {
-            if (next.Leaders[leader.Id].Status != LeaderStatus.NotInPlay)
+            if (next.Leaders[leader.Id].Status == LeaderStatus.NotInPlay)
             {
-                continue;
+                next = EnterLeader(content, next, leader);
             }
+        }
 
-            next = Notify(next with { Leaders = next.Leaders.SetItem(leader.Id, LeaderState.InReserve) },
-                NoticeKind.Important, $"{leader.Name} enters play: place the Leader card on the {leader.Face} Action box.");
+        return next;
+    }
 
-            if (leader.Replaces is { } replaced && next.Leaders[replaced].Status != LeaderStatus.Removed)
+    /// <summary>Puts a Leader in reserve, removes the Leader it replaces and grants its Bene Gesserit die.</summary>
+    private static GameState EnterLeader(GameContent content, GameState state, LeaderDefinition leader)
+    {
+        var next = Notify(state with { Leaders = state.Leaders.SetItem(leader.Id, LeaderState.InReserve) },
+            NoticeKind.Important, $"{leader.Name} enters play: place the Leader card on the {leader.Face} Action box.");
+
+        if (leader.Replaces is { } replaced && next.Leaders[replaced].Status != LeaderStatus.Removed)
+        {
+            next = Notify(next with
             {
-                next = Notify(next with
-                {
-                    Leaders = next.Leaders.SetItem(replaced, new LeaderState(LeaderStatus.Removed, true, 0)),
-                }, NoticeKind.Important, $"{content.Leader(replaced).Name} is removed from the game (remove the figure if it is on the board).");
-            }
+                Leaders = next.Leaders.SetItem(replaced, new LeaderState(LeaderStatus.Removed, true, 0)),
+            }, NoticeKind.Important, $"{content.Leader(replaced).Name} is removed from the game (remove the figure if it is on the board).");
+        }
 
-            if (leader.GrantsBeneGesserit)
-            {
-                next = GainBeneGesserit(content, next);
-            }
+        if (leader.GrantsBeneGesserit)
+        {
+            next = GainBeneGesserit(content, next);
         }
 
         return next;

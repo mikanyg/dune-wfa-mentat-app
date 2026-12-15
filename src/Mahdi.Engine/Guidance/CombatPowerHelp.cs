@@ -38,8 +38,11 @@ public sealed record CombatPowerHelp(
             "An attacking or moving Harkonnen Legion must have a greater Combat Power than the Atreides Legion it compares with; equal is not enough.",
             "Sietch and Settlement rank do not count towards Combat Power.",
             "In battle the Harkonnens stop attacking at the start of a Combat round if their Combat Power is half or less of the opposing Legion's (count single Units with the tie values).",
+            "The Harkonnens never retreat during a battle.",
+            "Against a Sietch the Harkonnens do not take 1 Hit to continue the battle (solo).",
+            "Stacking limit: 6 Units per Area. A Deployment token counts as 1 Unit (but 2 Combat Power) and Leaders don't count, so a Legion can have more than 6 Combat Power.",
         ],
-        "Rulebook pp. 39 and 41");
+        "Rulebook pp. 13, 39, 41 and 42");
 }
 
 public sealed record CombatPowerRow(string Label, int Points);
