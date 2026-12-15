@@ -5,7 +5,7 @@
 @inject GameSession Session
 
 @* Action Resolution: one tap per Harkonnen turn. *@
-<div class="war-table" data-testid="war-table">
+<div class="war-table @(rolling ? "rolling" : "")" data-testid="war-table">
     @if (State.Dice.Pending is { } turn)
     {
         var guidance = Session.Guidance.Turn(State);
@@ -15,7 +15,24 @@
         <p class="turn-label">Harkonnen turn @(State.Dice.TurnsTaken + 1)</p>
         <section class="result-card frame" data-testid="result-card" data-face="@turn.Face">
             <header class="result-head">
-                <span class="result-die"><DieIcon Face="turn.Face" /></span>
+                <span class="result-die">
+                    @if (rolling)
+                    {
+                        @* Cycles through the faces while the die tumbles; the real result lands afterwards. *@
+                        <span class="die-cycle" aria-hidden="true">
+                            @foreach (var face in CycleFaces)
+                            {
+                                <DieIcon Face="face" />
+                            }
+                        </span>
+                    }
+                    @* Only this span runs an animation of its own ("die-land"), so its end means the die has landed. *@
+                    <span class="die-final" @onanimationend="Landed"><DieIcon Face="turn.Face" /></span>
+                </span>
+                @if (rolling)
+                {
+                    <p class="rolling-label" aria-hidden="true">Rolling…</p>
+                }
                 <div class="result-title">
                     <h2 data-testid="result-face">@GuidanceBuilder.FaceName(turn.Face)</h2>
                     @if (shown.Title != GuidanceBuilder.FaceName(turn.Face))
@@ -95,14 +112,24 @@
     [Parameter, EditorRequired]
     public GameState State { get; set; } = default!;
 
+    private static readonly DieFace[] CycleFaces =
+        [DieFace.Strategy, DieFace.Mentat, DieFace.House, DieFace.Leadership, DieFace.Deployment];
+
+    /// <summary>True from an app roll until the die has landed; a reload or a Truthtrance result shows no animation.</summary>
+    private bool rolling;
+
     private void Roll()
     {
         Session.SetUseRegularAction(false);
-        Session.Execute(new RollHarkonnenDie());
+        var animate = State.Dice.ForcedFace is null && State.DiceMode == DiceMode.AppRolls;
+        rolling = Session.Execute(new RollHarkonnenDie()) && animate;
     }
+
+    private void Landed() => rolling = false;
 
     private void Pick(DieFace face)
     {
+        rolling = false;
         Session.SetUseRegularAction(false);
         Session.Execute(new EnterHarkonnenDie(face));
     }
@@ -117,6 +144,7 @@
 
     private void Complete()
     {
+        rolling = false;
         var specialUsed = !Session.UseRegularAction;
         Session.SetUseRegularAction(false);
         Session.Execute(new CompleteHarkonnenTurn(specialUsed));
