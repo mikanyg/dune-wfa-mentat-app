@@ -478,6 +478,52 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
         await Expect(ById("leader-BaronHarkonnen")).ToContainTextAsync("ready");
     }
 
+    [Test]
+    public async Task EventSheet_FeydRauthaBroughtInByACard_ReplacesRabbanInTheLeaders()
+    {
+        await StartGameAsync(seed: 25);
+        await AdvanceToActionsAsync();
+
+        await Tap("open-events");
+        await SnapshotAsync("feyd-rautha-tile");
+        await Tap("ev-feyd");
+
+        await Expect(ById("notices")).ToContainTextAsync("Feyd-Rautha enters play");
+        await Expect(ById("notices")).ToContainTextAsync("Beast Rabban is removed from the game");
+        await OpenRailAsync();
+        await Expect(ById("leader-FeydRautha")).ToContainTextAsync("Feyd-Rautha");
+        await Expect(ById("leader-BeastRabban")).ToHaveCountAsync(0);
+
+        // Feyd-Rautha is in play now, so the tile is gone.
+        if (IsPhone)
+        {
+            await Tap("rail-toggle");
+        }
+
+        await Tap("open-events");
+        await Expect(ById("ev-feyd")).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    public async Task ResultCard_MentatResult_ExpandsTheHouseCriteriaInPlace()
+    {
+        await StartGameAsync(seed: 26, physicalDice: true);
+        await AdvanceToActionsAsync();
+
+        await Tap("face-Mentat");
+        // Steps: deploy/move/attack, place or replace Units (House criteria), place Vehicles.
+        var toggles = ById("turn-guidance").GetByTestId("step-details-toggle");
+        await Expect(toggles.Nth(0)).ToHaveTextAsync("Show the criteria");
+        await Expect(toggles.Nth(1)).ToHaveTextAsync("Show the House criteria");
+        await Expect(toggles.Nth(2)).ToHaveTextAsync("Show the Vehicle Placement rules");
+
+        await toggles.Nth(1).ClickAsync();
+        var house = toggles.Nth(1).Locator("xpath=..");
+        await Expect(house).ToHaveAttributeAsync("open", "");
+        await Expect(house).ToContainTextAsync("The Harkonnen Legion(s) closest to a Sietch.");
+        await SnapshotAsync("mentat-house-criteria");
+    }
+
     private async Task OpenRailAsync()
     {
         if (IsPhone)
