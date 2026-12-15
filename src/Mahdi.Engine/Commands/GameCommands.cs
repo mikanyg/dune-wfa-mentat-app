@@ -66,6 +66,9 @@ public sealed record PlaceLeaderOnBoard(LeaderId Leader) : GameCommand;
 
 public sealed record PlayRageOvercameShaddam : GameCommand;
 
+/// <summary>A Planning card brought a Leader into play early (for now only Feyd-Rautha, who replaces Beast Rabban).</summary>
+public sealed record BringLeaderIntoPlay(LeaderId Leader) : GameCommand;
+
 public sealed record SetNextDeck(PlanningDeck Deck) : GameCommand;
 
 public sealed record PlayHawatsScheming : GameCommand;

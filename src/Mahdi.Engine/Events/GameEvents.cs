@@ -36,6 +36,7 @@ namespace Mahdi.Engine.Events;
 [JsonDerivedType(typeof(DeployLeaderChosen), "deployLeaderChosen")]
 [JsonDerivedType(typeof(LeaderPlacedOnBoard), "leaderPlacedOnBoard")]
 [JsonDerivedType(typeof(RageOvercameShaddamPlayed), "rageOvercameShaddam")]
+[JsonDerivedType(typeof(LeaderEnteredPlay), "leaderEnteredPlay")]
 [JsonDerivedType(typeof(NextDeckSet), "nextDeckSet")]
 [JsonDerivedType(typeof(HawatsSchemingPlayed), "hawatsScheming")]
 [JsonDerivedType(typeof(AtreidesVictoryDeclared), "atreidesVictory")]
@@ -127,6 +128,9 @@ public sealed record DeployLeaderChosen(LeaderId Leader) : GameEvent;
 public sealed record LeaderPlacedOnBoard(LeaderId Leader) : GameEvent;
 
 public sealed record RageOvercameShaddamPlayed : GameEvent;
+
+/// <summary>A Leader entered play outside its usual trigger (a Planning card); a Leader it replaces leaves the game.</summary>
+public sealed record LeaderEnteredPlay(LeaderId Leader) : GameEvent;
 
 public sealed record NextDeckSet(PlanningDeck Deck) : GameEvent;
 

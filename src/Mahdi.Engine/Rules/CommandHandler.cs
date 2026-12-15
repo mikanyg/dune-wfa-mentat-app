@@ -216,6 +216,12 @@ public static class CommandHandler
                 batch.Emit(new RageOvercameShaddamPlayed());
                 break;
 
+            case BringLeaderIntoPlay x:
+                Require(x.Leader == LeaderId.FeydRautha, "Only Feyd-Rautha can be brought into play early.");
+                Require(state.Leaders[x.Leader].Status == LeaderStatus.NotInPlay, "That Leader is already in play.");
+                batch.Emit(new LeaderEnteredPlay(x.Leader));
+                break;
+
             case SetNextDeck x:
                 Require(x.Deck != state.NextDeck, "That deck is already next.");
                 batch.Emit(new NextDeckSet(x.Deck));
