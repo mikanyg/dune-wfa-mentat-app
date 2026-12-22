@@ -16,6 +16,8 @@ public sealed class GameSession(GameStore store, ILogger<GameSession> logger)
 {
     private Task? loading;
     private Task saving = Task.CompletedTask;
+    private bool saveFailed;
+    private bool saveWarningDismissed;
 
     public GameContent Content { get; } = ContentLoader.Default;
 
@@ -29,6 +31,12 @@ public sealed class GameSession(GameStore store, ILogger<GameSession> logger)
 
     /// <summary>The message of the last rejected command, shown until the next successful one.</summary>
     public string? LastError { get; private set; }
+
+    /// <summary>
+    /// The latest change is not stored in the browser (storage full or blocked), so closing the app would lose it.
+    /// Cleared by the next successful save; once dismissed it only returns if saving fails again after that.
+    /// </summary>
+    public bool ShowSaveWarning => saveFailed && !saveWarningDismissed;
 
     /// <summary>
     /// The player chose the regular Action because the Named Leader's special action of the pending Harkonnen turn
@@ -94,6 +102,12 @@ public sealed class GameSession(GameStore store, ILogger<GameSession> logger)
         Changed?.Invoke();
     }
 
+    public void DismissSaveWarning()
+    {
+        saveWarningDismissed = true;
+        Changed?.Invoke();
+    }
+
     private async Task LoadAsync()
     {
         try
@@ -116,7 +130,7 @@ public sealed class GameSession(GameStore store, ILogger<GameSession> logger)
 
     /// <summary>
     /// Takes a snapshot now and saves it after any earlier save has finished, so saves never complete
-    /// out of order. Saving never throws; failures are logged.
+    /// out of order. Saving never throws; failures are logged and shown to the player.
     /// </summary>
     private void Persist()
     {
@@ -129,13 +143,28 @@ public sealed class GameSession(GameStore store, ILogger<GameSession> logger)
     private async Task SaveAfterAsync(Task previous, SaveData save)
     {
         await previous;
+        var saved = false;
         try
         {
-            await store.SaveAsync(save);
+            saved = await store.SaveAsync(save);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Could not save the game");
         }
+
+        SetSaveResult(saved);
+    }
+
+    private void SetSaveResult(bool saved)
+    {
+        if (saveFailed == !saved)
+        {
+            return;
+        }
+
+        saveFailed = !saved;
+        saveWarningDismissed = false;
+        Changed?.Invoke();
     }
 }
