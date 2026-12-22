@@ -44,6 +44,19 @@ window.mahdi = (function () {
                 return false;
             }
         },
+        // Where the rolled die comes to rest (distance from the left edge of the window) and its size, for the roll animation.
+        // Measured on the card that is shown before the roll: the result card has the same frame.
+        dieSpot: () => {
+            const card = document.querySelector(".await-card");
+            if (!card) {
+                return null;
+            }
+            const style = getComputedStyle(card);
+            return {
+                left: card.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+                size: parseFloat(style.getPropertyValue("--die-size")) || 0,
+            };
+        },
         initTheme: () => apply(read()),
         getThemePreference: read,
         setThemePreference: (preference) => {

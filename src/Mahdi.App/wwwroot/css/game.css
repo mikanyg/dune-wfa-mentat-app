@@ -695,105 +695,162 @@ details[open] > summary::before {
     box-shadow: var(--shadow), inset 0 0 0 2px rgba(255, 255, 255, 0.06);
 }
 
-/* Die roll animation (app-driven rolls only, see WarTable): the die tumbles in while the faces
-   cycle (0-1.0s), the real face lands (1.0-1.4s), then the result and the Done button appear. */
-.result-head {
-    position: relative;
+/* Die roll animation (app-driven rolls only, see WarTable). A 3D die flies in from the left, bounces, rolls on
+   and settles on the result. Each motion has its own element, so they overlap instead of moving in steps:
+   .die-throw travels, .die-bounce hops, .die-tumble spins in the air, .die-cube rolls. When they have finished,
+   the plain .result-die takes over in exactly the same place. DieThrower sets the variables that differ per
+   throw on .die-throw (distance from the window edge, height, hops, turns); the fallbacks here suit a tablet. */
+.war-table {
+    --die-size: 68px;
+    --die-time: 1700ms;
 }
 
-.result-die {
-    display: grid;
+.die-spot {
+    position: relative;
+    z-index: 6;
+    flex: none;
+    width: var(--die-size);
+    height: var(--die-size);
 }
 
-.result-die > .die-cycle,
-.result-die > .die-final {
-    grid-area: 1 / 1;
+.die-spot > .result-die {
+    display: block;
+}
+
+.die-throw,
+.die-bounce,
+.die-tumble,
+.die-cube,
+.die-side,
+.die-shadow {
+    position: absolute;
+    inset: 0;
+}
+
+.die-throw {
+    pointer-events: none;
+    animation: die-throw var(--die-time) both;
+}
+
+.die-bounce {
+    perspective: 700px;
+    animation: die-bounce var(--die-time) both;
+}
+
+.die-tumble {
+    transform-style: preserve-3d;
+    animation: die-tumble var(--die-time) both;
+}
+
+.die-cube {
+    transform-style: preserve-3d;
+    animation: die-roll var(--die-time) both;
+}
+
+.die-side {
+    --die-bg: #17131a;
+    display: block;
+    padding: 12px;
+    border-radius: 12px;
+    background: #17131a;
+    color: #e04848;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.09);
+    transform-style: preserve-3d;
+}
+
+/* A slightly smaller solid core, so the rounded corners do not show gaps between the sides. */
+.die-side::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    background: #17131a;
+    transform: translateZ(-4px);
+}
+
+.die-side > .die-icon {
     position: relative;
+    transform: translateZ(0.5px);
+}
+
+/* The first side is the result: it faces the player when the roll ends. */
+.die-side:nth-child(1) { transform: translateZ(calc(var(--die-size) / 2)); }
+.die-side:nth-child(2) { transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2)); background: #221c26; }
+.die-side:nth-child(3) { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2)); }
+.die-side:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2)); background: #221c26; }
+.die-side:nth-child(5) { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2)); background: #2a232f; }
+.die-side:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2)); background: #100d12; }
+
+.die-shadow {
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.45);
+    filter: blur(7px);
+    animation: die-shadow var(--die-time) both;
 }
 
 .war-table.rolling .result-die {
-    animation: die-tumble 1000ms cubic-bezier(0.25, 0.7, 0.35, 1) both;
-}
-
-.war-table.rolling .die-cycle {
-    animation: die-cycle-out 1000ms steps(1, end) forwards;
-}
-
-.die-cycle .die-icon {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    animation: die-face 500ms steps(1, end) 2 forwards;
-}
-
-.die-cycle .die-icon:nth-child(2) { animation-delay: 100ms; }
-.die-cycle .die-icon:nth-child(3) { animation-delay: 200ms; }
-.die-cycle .die-icon:nth-child(4) { animation-delay: 300ms; }
-.die-cycle .die-icon:nth-child(5) { animation-delay: 400ms; }
-
-.war-table.rolling .die-final {
-    animation: die-land 400ms 1000ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-
-.rolling-label {
-    position: absolute;
-    left: 84px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    animation: rolling-label 1000ms steps(1, end) forwards;
+    animation: die-land var(--die-time) steps(1, end) both;
 }
 
 .war-table.rolling .result-title,
 .war-table.rolling .result-card > :not(.result-head),
 .war-table.rolling > .btn {
-    animation: roll-reveal 1500ms ease-out both;
+    animation: roll-reveal 300ms 1500ms ease-out both;
+}
+
+@keyframes die-throw {
+    0% { transform: translateX(calc(-1 * var(--die-throw, 430px))) rotate(var(--die-yaw, -32deg)); opacity: 0; animation-timing-function: cubic-bezier(0.3, 0.5, 0.55, 1); }
+    8% { opacity: 1; }
+    88% { transform: translateX(5px) rotate(3deg); animation-timing-function: ease-in-out; }
+    100% { transform: none; opacity: 1; }
+}
+
+/* Falls faster and faster (ease-in), rises slower and slower (ease-out). */
+@keyframes die-bounce {
+    0% { transform: translateY(calc(-1 * var(--die-height, 110px))); animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.6); }
+    26% { transform: none; animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1); }
+    36% { transform: translateY(calc(-38px * var(--die-hop, 1))); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+    46% { transform: none; animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1); }
+    51% { transform: translateY(calc(-9px * var(--die-hop, 1))); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+    56%, 100% { transform: none; }
 }
 
 @keyframes die-tumble {
-    0% { transform: translate(-48px, -22px) rotate(-260deg) scale(0.75); }
-    30% { transform: translate(-14px, 8px) rotate(-90deg) scale(0.95); }
-    50% { transform: translate(8px, -6px) rotate(35deg); }
-    70% { transform: translate(-4px, 3px) rotate(-14deg); }
-    88% { transform: translate(1px, -1px) rotate(5deg); }
-    100% { transform: none; }
+    0% { transform: rotateX(var(--die-spin, -330deg)); animation-timing-function: cubic-bezier(0.25, 0.4, 0.45, 1); }
+    46%, 100% { transform: rotateX(0deg); }
 }
 
-@keyframes die-face {
-    0% { opacity: 1; }
-    20%, 100% { opacity: 0; }
+/* Same easing as die-throw, so the die turns as far as it travels; it tips a little too far and rocks back. */
+@keyframes die-roll {
+    0% { transform: translateZ(calc(var(--die-size) / -2)) rotateY(calc(-1 * var(--die-roll, 560deg))); animation-timing-function: cubic-bezier(0.3, 0.5, 0.55, 1); }
+    88% { transform: translateZ(calc(var(--die-size) / -2)) rotateY(var(--die-rock, 13deg)); animation-timing-function: ease-in-out; }
+    100% { transform: translateZ(calc(var(--die-size) / -2)) rotateY(0deg); }
 }
 
-@keyframes die-cycle-out {
-    0% { visibility: visible; }
-    100% { visibility: hidden; }
+@keyframes die-shadow {
+    0% { transform: translateY(26px) scale(0.6); opacity: 0.15; animation-timing-function: ease-in; }
+    26% { transform: translateY(6px); opacity: 0.9; }
+    36% { transform: translateY(13px) scale(0.85); opacity: 0.45; }
+    46% { transform: translateY(6px); opacity: 0.9; }
+    51% { transform: translateY(8px) scale(0.95); opacity: 0.7; }
+    56%, 100% { transform: translateY(5px); opacity: 0.8; }
 }
 
 @keyframes die-land {
-    0% { opacity: 0; transform: scale(1.4); }
-    100% { opacity: 1; transform: none; }
-}
-
-@keyframes rolling-label {
-    0% { opacity: 1; }
-    100% { opacity: 0; }
+    0% { visibility: hidden; }
+    100% { visibility: visible; }
 }
 
 @keyframes roll-reveal {
-    0%, 92% { opacity: 0; visibility: hidden; }
-    100% { opacity: 1; visibility: visible; }
+    0% { opacity: 0; visibility: hidden; transform: translateY(6px); }
+    100% { opacity: 1; visibility: visible; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .war-table.rolling *,
-    .war-table.rolling .result-die {
+    .war-table.rolling * {
         animation: none !important;
     }
 
-    .war-table.rolling .die-cycle,
-    .rolling-label {
+    .die-throw {
         display: none;
     }
 }
@@ -2457,9 +2514,13 @@ details[open] > summary::before {
         padding: 9px;
     }
 
-    .rolling-label {
-        left: 68px;
-        font-size: 1.1rem;
+    .war-table {
+        --die-size: 52px;
+    }
+
+    .die-side {
+        padding: 9px;
+        border-radius: 10px;
     }
 
     .result-title h2 {
