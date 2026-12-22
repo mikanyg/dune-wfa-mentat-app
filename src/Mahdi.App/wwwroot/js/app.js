@@ -44,13 +44,6 @@ window.mahdi = (function () {
                 return false;
             }
         },
-        storageRemove: (name) => {
-            try {
-                localStorage.removeItem(name);
-            } catch {
-                // Nothing stored, nothing to remove.
-            }
-        },
         initTheme: () => apply(read()),
         getThemePreference: read,
         setThemePreference: (preference) => {

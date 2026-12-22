@@ -31,11 +31,18 @@ public sealed class GameStore(IJSRuntime js, ILogger<GameStore> logger)
         try
         {
             var save = SaveData.FromJson(json);
-            return save.Version == SaveData.CurrentVersion ? save : null;
+            if (save.Version == SaveData.CurrentVersion)
+            {
+                return save;
+            }
+
+            logger.LogWarning("Ignored the saved game: its version is {Version}, expected {Expected}", save.Version, SaveData.CurrentVersion);
+            return null;
         }
-        catch (System.Text.Json.JsonException)
+        catch (System.Text.Json.JsonException ex)
         {
-            // A corrupt or incompatible save is ignored rather than breaking the app.
+            // A corrupt save is ignored rather than breaking the app.
+            logger.LogWarning(ex, "Ignored the saved game: it is corrupt");
             return null;
         }
     }
@@ -45,7 +52,14 @@ public sealed class GameStore(IJSRuntime js, ILogger<GameStore> logger)
     {
         try
         {
-            return await js.InvokeAsync<bool>("mahdi.storageSet", Key, save.ToJson());
+            if (await js.InvokeAsync<bool>("mahdi.storageSet", Key, save.ToJson()))
+            {
+                return true;
+            }
+
+            // app.js returns false when localStorage is full or blocked.
+            logger.LogError("Could not save the game: the browser storage is full or blocked");
+            return false;
         }
         catch (JSException ex)
         {

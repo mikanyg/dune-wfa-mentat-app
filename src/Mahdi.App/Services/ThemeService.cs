@@ -24,8 +24,11 @@ public sealed class ThemeService(IJSRuntime js, ILogger<ThemeService> logger)
         try
         {
             var stored = await js.InvokeAsync<string>("mahdi.getThemePreference");
+            var theme = await js.InvokeAsync<string>("mahdi.initTheme");
+
+            // Assigned together, so a failed call leaves both at their defaults.
             Preference = Enum.TryParse<ThemePreference>(stored, ignoreCase: true, out var preference) ? preference : ThemePreference.System;
-            IsDark = await js.InvokeAsync<string>("mahdi.initTheme") == "dark";
+            IsDark = theme == "dark";
         }
         catch (JSException ex)
         {

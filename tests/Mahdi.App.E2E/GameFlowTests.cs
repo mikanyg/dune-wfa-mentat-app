@@ -272,6 +272,66 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
+    public async Task SaveWarning_StorageBlocked_ShownUntilDismissedOrSavingWorksAgain()
+    {
+        await StartGameAsync(seed: 27);
+        await Expect(ById("save-warning")).ToHaveCountAsync(0);
+
+        await BlockStorageAsync(true);
+        await Tap("confirm-phase");
+        await ExpectPhaseAsync("RoundStart");
+        await Expect(ById("save-warning")).ToContainTextAsync("Your game is not being saved");
+        await SnapshotAsync("save-warning");
+
+        // Dismissed: it stays away while saving keeps failing.
+        await Tap("save-warning-close");
+        await Expect(ById("save-warning")).ToHaveCountAsync(0);
+        await Tap("confirm-phase");
+        await ExpectPhaseAsync("VehiclePlacement");
+        await Expect(ById("save-warning")).ToHaveCountAsync(0);
+
+        // Saving works again, then fails again: the warning returns, and the next good save clears it.
+        await BlockStorageAsync(false);
+        await Tap("confirm-phase");
+        await ExpectPhaseAsync("ActionResolution");
+        await BlockStorageAsync(true);
+        await Tap("roll-die");
+        await Expect(ById("save-warning")).ToBeVisibleAsync();
+        await BlockStorageAsync(false);
+        await Tap("complete-turn");
+        await Expect(ById("save-warning")).ToHaveCountAsync(0);
+    }
+
+    /// <summary>Makes localStorage writes throw, as a full or blocked browser storage does.</summary>
+    private async Task BlockStorageAsync(bool blocked)
+    {
+        await Page.EvaluateAsync(
+            """
+            blocked => {
+                window.realSetItem ??= Storage.prototype.setItem;
+                Storage.prototype.setItem = blocked
+                    ? () => { throw new DOMException("Blocked by the test", "QuotaExceededError"); }
+                    : window.realSetItem;
+            }
+            """,
+            blocked);
+    }
+
+    [TestCase("{ not json", "it is corrupt")]
+    [TestCase("""{"version":999,"diceMode":"AppRolls","seed":1,"history":[]}""", "its version is 999")]
+    public async Task HomePage_UnusableSave_IsIgnoredAndLogged(string save, string reason)
+    {
+        await OpenAsync("");
+        await Page.EvaluateAsync("save => localStorage.setItem(\"mahdi.save.v1\", save)", save);
+
+        await Page.RunAndWaitForConsoleMessageAsync(
+            () => ReloadAsync(),
+            new() { Predicate = m => m.Text.Contains($"Ignored the saved game: {reason}", StringComparison.Ordinal) });
+
+        await Expect(ById("continue-game")).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task ThemeToggle_DarkThemeChosen_RememberedAcrossVisits()
     {
         await StartGameAsync(seed: 18);

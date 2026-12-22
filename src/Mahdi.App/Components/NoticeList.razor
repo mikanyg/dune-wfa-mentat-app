@@ -1,9 +1,16 @@
 @using Mahdi.Engine.Model
 @inject GameSession Session
 
-@if (visible.Count > 0 || Session.LastError is not null)
+@if (visible.Count > 0 || Session.LastError is not null || Session.ShowSaveWarning)
 {
     <div class="notices" role="status" aria-live="polite" data-testid="notices">
+        @if (Session.ShowSaveWarning)
+        {
+            <div class="notice notice-error" data-testid="save-warning">
+                <span>Your game is not being saved: the browser storage is full or blocked. Keep this page open, or your progress is lost.</span>
+                <button type="button" class="notice-close" aria-label="Dismiss" data-testid="save-warning-close" @onclick="Session.DismissSaveWarning">×</button>
+            </div>
+        }
         @if (Session.LastError is { } error)
         {
             <div class="notice notice-error" data-testid="error">
