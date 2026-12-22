@@ -22,6 +22,9 @@ public sealed class AppServer
 {
     private static WebApplication? server;
 
+    /// <summary>This run's own publish folder (deleted afterwards); null when MAHDI_E2E_SITE is used.</summary>
+    private static string? publishFolder;
+
     public static string BaseUrl { get; private set; } = string.Empty;
 
     [OneTimeSetUp]
@@ -64,12 +67,26 @@ public sealed class AppServer
         {
             await server.DisposeAsync();
         }
+
+        if (publishFolder is not null)
+        {
+            try
+            {
+                Directory.Delete(publishFolder, recursive: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A leftover temp folder must not fail the test run.
+                TestContext.Progress.WriteLine($"Could not delete {publishFolder}: {ex.Message}");
+            }
+        }
     }
 
     private static async Task<string> PublishAsync()
     {
         var root = FindRepositoryRoot();
-        var output = Path.Combine(Path.GetTempPath(), "mahdi-e2e-site");
+        // A new folder per run: no stale fingerprinted files, and parallel runs do not overwrite each other.
+        var output = publishFolder = Directory.CreateTempSubdirectory("mahdi-e2e-site-").FullName;
         var project = Path.Combine(root, "src", "Mahdi.App", "Mahdi.App.csproj");
 
         var start = new ProcessStartInfo("dotnet",
