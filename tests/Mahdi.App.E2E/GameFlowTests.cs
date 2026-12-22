@@ -236,6 +236,28 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
+    public async Task WarTable_AppRollsTheDie_FliesInFromTheWindowEdgeAndLandsOnTheResult()
+    {
+        await StartGameAsync(seed: 28);
+        await AdvanceToActionsAsync();
+
+        await Tap("roll-die");
+        var style = await ById("die-roll").GetAttributeAsync("style") ?? "";
+        var distance = int.Parse(Regex.Match(style, @"--die-throw: (\d+)px").Groups[1].Value);
+
+        // The die is gone once it has landed, and the plain result has taken its place.
+        await Expect(ById("die-roll")).ToHaveCountAsync(0);
+        await Expect(ById("complete-turn")).ToBeInViewportAsync();
+        var landed = await Page.Locator(".result-die").BoundingBoxAsync();
+        Assert.That(distance, Is.GreaterThan(landed!.X + landed.Width), "the throw starts outside the window");
+
+        // A reload shows the result at once, without rolling again.
+        await ReloadAsync();
+        await Expect(ById("complete-turn")).ToBeVisibleAsync();
+        await Expect(ById("die-roll")).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task Undo_AfterARoll_RevertsTheLastStep()
     {
         await StartGameAsync(seed: 16);
