@@ -303,16 +303,19 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     /// <summary>Makes localStorage writes throw, as a full or blocked browser storage does.</summary>
-    private Task BlockStorageAsync(bool blocked) => Page.EvaluateAsync(
-        """
-        blocked => {
-            window.realSetItem ??= Storage.prototype.setItem;
-            Storage.prototype.setItem = blocked
-                ? () => { throw new DOMException("Blocked by the test", "QuotaExceededError"); }
-                : window.realSetItem;
-        }
-        """,
-        blocked);
+    private async Task BlockStorageAsync(bool blocked)
+    {
+        await Page.EvaluateAsync(
+            """
+            blocked => {
+                window.realSetItem ??= Storage.prototype.setItem;
+                Storage.prototype.setItem = blocked
+                    ? () => { throw new DOMException("Blocked by the test", "QuotaExceededError"); }
+                    : window.realSetItem;
+            }
+            """,
+            blocked);
+    }
 
     [TestCase("{ not json", "it is corrupt")]
     [TestCase("""{"version":999,"diceMode":"AppRolls","seed":1,"history":[]}""", "its version is 999")]
