@@ -27,6 +27,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
             await Expect(ById("turn-guidance")).Not.ToBeEmptyAsync();
             if (turn == 1)
             {
+                await Expect(ById("die-roll")).ToHaveCountAsync(0); // the result is hidden until the die lands
                 await SnapshotAsync("04-result");
             }
 
