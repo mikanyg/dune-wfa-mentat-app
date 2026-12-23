@@ -53,8 +53,8 @@ window.mahdi = (function () {
             }
             const style = getComputedStyle(card);
             return {
-                left: card.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
-                size: parseFloat(style.getPropertyValue("--die-size")) || 0,
+                left: card.getBoundingClientRect().left + Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.paddingLeft),
+                size: Number.parseFloat(style.getPropertyValue("--die-size")) || 0,
             };
         },
         initTheme: () => apply(read()),

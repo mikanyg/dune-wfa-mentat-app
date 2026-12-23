@@ -243,7 +243,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
 
         await Tap("roll-die");
         var style = await ById("die-roll").GetAttributeAsync("style") ?? "";
-        var distance = int.Parse(Regex.Match(style, @"--die-throw: (\d+)px").Groups[1].Value);
+        var distance = int.Parse(style.Split("--die-throw: ")[1].Split("px")[0]);
 
         // The die is gone once it has landed, and the plain result has taken its place.
         await Expect(ById("die-roll")).ToHaveCountAsync(0);
