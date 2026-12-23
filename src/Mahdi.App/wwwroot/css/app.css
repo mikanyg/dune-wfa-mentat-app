@@ -57,6 +57,9 @@
     --gap: 16px;
     --tap: 56px;
 
+    /* Space taken by the notch or Dynamic Island on the left; fixed elements must add it themselves. */
+    --safe-left: env(safe-area-inset-left, 0px);
+
     color-scheme: light;
 }
 
@@ -131,7 +134,7 @@ body {
 
 body {
     min-height: 100dvh;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) var(--safe-left);
 }
 
 /* Faint sand grain over the whole page. */

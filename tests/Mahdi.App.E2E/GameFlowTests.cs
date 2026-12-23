@@ -392,6 +392,59 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
     }
 
     [Test]
+    public async Task StateRail_TapBesideTheOpenPanel_OnlyClosesThePanel()
+    {
+        await StartGameAsync(seed: 19);
+        await AdvanceToActionsAsync();
+        if (!IsPhone)
+        {
+            await Expect(ById("rail-backdrop")).ToHaveCountAsync(0);
+            return;
+        }
+
+        await Tap("rail-toggle");
+        await Expect(ById("rail-map")).ToBeVisibleAsync();
+
+        // Tap the part of the roll button that the panel leaves uncovered.
+        var roll = (await ById("roll-die").BoundingBoxAsync())!;
+        await Page.Mouse.ClickAsync(roll.X + roll.Width - 20, roll.Y + (roll.Height / 2));
+
+        await Expect(ById("rail-map")).ToBeHiddenAsync();
+        await Expect(ById("rail-toggle")).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(ById("roll-die")).ToBeVisibleAsync(); // the die was not rolled
+        await Expect(ById("result-card")).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    public async Task StateRail_PhoneWithANotch_PanelLeavesTheStripUncovered()
+    {
+        await StartGameAsync(seed: 19);
+        await AdvanceToActionsAsync();
+        if (!IsPhone)
+        {
+            await Expect(ById("rail-toggle")).ToBeHiddenAsync();
+            return;
+        }
+
+        // The emulated iPhone has no safe area, so set the inset a real one reports in landscape.
+        await Page.EvaluateAsync("document.documentElement.style.setProperty('--safe-left', '59px')");
+        await Tap("rail-toggle");
+
+        var strip = (await ById("rail-toggle").BoundingBoxAsync())!;
+        var panel = (await ById("phase-stepper").BoundingBoxAsync())!;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(strip.X, Is.EqualTo(59).Within(1), "the strip moves clear of the notch");
+            Assert.That(panel.X, Is.GreaterThanOrEqualTo(strip.X + strip.Width), "the panel starts beside the strip");
+        }
+
+        await SnapshotAsync("rail-open-notch");
+
+        await Tap("rail-toggle");
+        await Expect(ById("rail-map")).ToBeHiddenAsync();
+    }
+
+    [Test]
     public async Task PhaseStepper_VehiclePlacement_FollowsTheRound()
     {
         await StartGameAsync(seed: 11);
