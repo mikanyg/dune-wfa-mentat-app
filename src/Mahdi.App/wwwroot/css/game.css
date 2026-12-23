@@ -282,7 +282,8 @@
     position: relative;
 }
 
-.rail-strip {
+.rail-strip,
+.rail-backdrop {
     display: none;
 }
 
@@ -2478,13 +2479,27 @@ details[open] > summary::before {
         display: none;
     }
 
+    /* Catches taps beside the open panel, so they close it without pressing what is underneath.
+       The strip stays above it and keeps working as the toggle. */
+    .rail-backdrop {
+        display: block;
+        position: fixed;
+        inset: 57px 0 0;
+        z-index: 25;
+        cursor: pointer;
+    }
+
+    .rail.open .rail-strip {
+        z-index: 26;
+    }
+
     .rail.open .rail-body {
         display: flex;
         position: fixed;
         top: 57px;
-        left: 64px;
+        left: calc(64px + var(--safe-left));
         bottom: 0;
-        width: min(320px, calc(100vw - 80px));
+        width: min(320px, calc(100vw - 80px - var(--safe-left)));
         max-height: none;
         z-index: 30;
         background: var(--surface);

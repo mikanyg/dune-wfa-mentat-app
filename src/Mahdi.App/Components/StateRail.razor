@@ -6,7 +6,7 @@
 @inject HelpService Help
 
 @* The automa's state at a glance: phase stepper, Target, dice, Reinforcements, Leaders, Imperium.
-   On short landscape screens it collapses to an icon strip. *@
+   On short landscape screens it collapses to an icon strip; there a tap beside the open panel closes it. *@
 <aside class="rail @(open ? "open" : "")" data-testid="state-rail">
     <button class="rail-strip" type="button" data-testid="rail-toggle" aria-expanded="@AriaBool(open)"
             aria-label="@(open ? "Hide Harkonnen status" : "Show Harkonnen status")" @onclick="() => open = !open">
@@ -21,6 +21,11 @@
         }
         <span class="strip-chevron" aria-hidden="true">@(open ? "‹" : "›")</span>
     </button>
+
+    @if (open)
+    {
+        <div class="rail-backdrop" data-testid="rail-backdrop" @onclick="() => open = false"></div>
+    }
 
     <div class="rail-body">
         <PhaseStepper Phase="State.Phase" />
