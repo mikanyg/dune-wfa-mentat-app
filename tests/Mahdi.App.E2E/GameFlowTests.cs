@@ -432,8 +432,12 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
 
         var strip = (await ById("rail-toggle").BoundingBoxAsync())!;
         var panel = (await ById("phase-stepper").BoundingBoxAsync())!;
-        Assert.That(strip.X, Is.EqualTo(59).Within(1), "the strip moves clear of the notch");
-        Assert.That(panel.X, Is.GreaterThanOrEqualTo(strip.X + strip.Width), "the panel starts beside the strip");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(strip.X, Is.EqualTo(59).Within(1), "the strip moves clear of the notch");
+            Assert.That(panel.X, Is.GreaterThanOrEqualTo(strip.X + strip.Width), "the panel starts beside the strip");
+        }
+
         await SnapshotAsync("rail-open-notch");
 
         await Tap("rail-toggle");
