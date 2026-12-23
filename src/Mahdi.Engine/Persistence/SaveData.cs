@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Mahdi.Engine.Events;
 using Mahdi.Engine.Model;
+using Mahdi.Engine.Modules;
 
 namespace Mahdi.Engine.Persistence;
 
@@ -29,4 +30,5 @@ public sealed record SaveData(
     UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(SaveData))]
+[JsonSerializable(typeof(GameCollection))]
 internal sealed partial class EngineJsonContext : JsonSerializerContext;
