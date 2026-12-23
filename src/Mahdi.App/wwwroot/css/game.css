@@ -249,7 +249,8 @@
 .stage > .btn-big,
 .stage > .button-row,
 .war-table > .btn-big,
-.spice-panel > .btn-big {
+.spice-panel > .btn-big,
+.new-game > .btn-big {
     position: sticky;
     bottom: max(10px, env(safe-area-inset-bottom));
     z-index: 5;
@@ -1551,6 +1552,89 @@ details[open] > summary::before {
     margin: 0 auto;
 }
 
+/* My collection, and the expansions offered for a new game. */
+.collection-heading {
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    text-align: left;
+}
+
+.module-picker,
+.module-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.module-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--tap);
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule-soft);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.module-row[aria-checked="true"] {
+    border-color: var(--accent);
+}
+
+.module-row:disabled {
+    cursor: default;
+    background: transparent;
+    border-style: dashed;
+}
+
+.module-box {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--rule);
+    border-radius: 6px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.module-row[aria-checked="true"] .module-box {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.module-row:disabled .module-box {
+    opacity: 0.45;
+}
+
+.module-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.module-name {
+    font-weight: 600;
+}
+
+.module-status {
+    max-width: 45%;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: right;
+    color: var(--text-muted);
+}
+
+.module-status.not-compatible {
+    color: var(--harkonnen);
+}
+
 /* ---------- Game over ---------- */
 
 .game-over {
@@ -2589,5 +2673,21 @@ details[open] > summary::before {
 
     .hero .quote {
         display: none;
+    }
+
+    .hero.new-game h1 {
+        font-size: 1.5rem;
+    }
+
+    .mode-tile {
+        padding: 10px 12px;
+        gap: 4px;
+    }
+
+    .mode-icon {
+        width: 36px;
+        height: 36px;
+        padding: 7px;
+        border-radius: 9px;
     }
 }

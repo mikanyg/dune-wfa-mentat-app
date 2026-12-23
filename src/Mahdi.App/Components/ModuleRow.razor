@@ -1,0 +1,37 @@
+@using Mahdi.Engine.Modules
+
+@* One expansion or optional module with a tick box: owned or not (My collection), or offered for a game (New game). *@
+<button type="button" role="checkbox" class="module-row" data-testid="module-@Module.Id" data-status="@Module.Status"
+        aria-checked="@AriaBool(Checked)" disabled="@(!OnToggle.HasDelegate)" @onclick="OnToggle">
+    <span class="module-box" aria-hidden="true">@(Checked ? "✓" : "")</span>
+    <span class="module-text">
+        <span class="module-name">@Module.Name</span>
+        @if (Note is not null)
+        {
+            <span class="mode-desc">@Note</span>
+        }
+    </span>
+    @if (Module.Status == ModuleStatus.NotCompatible)
+    {
+        <span class="module-status not-compatible">Not compatible with Mahdi Solo</span>
+    }
+    else
+    {
+        <span class="module-status">Coming soon</span>
+    }
+</button>
+
+@code {
+    [Parameter, EditorRequired]
+    public GameModule Module { get; set; } = default!;
+
+    [Parameter]
+    public bool Checked { get; set; }
+
+    [Parameter]
+    public string? Note { get; set; }
+
+    /// <summary>Without a handler the row is shown but cannot be ticked.</summary>
+    [Parameter]
+    public EventCallback OnToggle { get; set; }
+}

@@ -10,6 +10,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddScoped<ThemeService>();
 builder.Services.AddScoped<GameStore>();
 builder.Services.AddScoped<GameSession>();
+builder.Services.AddScoped<CollectionService>();
 builder.Services.AddScoped<HelpService>();
 builder.Services.AddScoped<DieThrower>();
 

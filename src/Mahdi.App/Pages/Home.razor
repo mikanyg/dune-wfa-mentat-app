@@ -1,5 +1,6 @@
 @page "/"
 @inject GameSession Session
+@inject CollectionService Collection
 @implements IDisposable
 
 <PageTitle>Harkonnen Mentat</PageTitle>
@@ -26,15 +27,26 @@
             {
                 <a class="btn btn-primary btn-big" href="new" data-testid="new-game">New game</a>
             }
+            <a class="btn btn-ghost" href="collection" data-testid="collection-link">
+                @(Collection.Chosen is { } owned ? $"My collection: {owned.Summary}" : "My collection")
+            </a>
             <a class="btn btn-ghost" href="reference" data-testid="reference-link">Solo rules quick reference</a>
         </div>
     </section>
 </div>
 
 @code {
-    protected override void OnInitialized() => Session.Changed += OnChanged;
+    protected override void OnInitialized()
+    {
+        Session.Changed += OnChanged;
+        Collection.Changed += OnChanged;
+    }
 
     private void OnChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Session.Changed -= OnChanged;
+    public void Dispose()
+    {
+        Session.Changed -= OnChanged;
+        Collection.Changed -= OnChanged;
+    }
 }

@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @inject ThemeService Theme
 @inject GameSession Session
+@inject CollectionService Collection
 
 <div class="shell">
     <header class="shell-header">
@@ -32,7 +33,7 @@
         StateHasChanged();
     }
 
-    protected override Task OnInitializedAsync() => Session.EnsureLoadedAsync();
+    protected override Task OnInitializedAsync() => Task.WhenAll(Session.EnsureLoadedAsync(), Collection.EnsureLoadedAsync());
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
