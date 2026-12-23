@@ -1,0 +1,84 @@
+@page "/collection"
+@using Mahdi.Engine.Modules
+@inject CollectionService Collection
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<PageTitle>My collection · Harkonnen Mentat</PageTitle>
+
+<div class="page-centered">
+    <section class="hero new-game" data-testid="collection">
+        <h1>My collection</h1>
+        @if (Collection.IsLoaded)
+        {
+            <h2 class="collection-heading">Which edition do you have?</h2>
+            <div class="mode-tiles" role="radiogroup" aria-label="Edition">
+                <button type="button" role="radio" aria-checked="@AriaBool(Owned.Edition == GameEdition.Base)" data-testid="edition-base"
+                        class="mode-tile @(Owned.Edition == GameEdition.Base ? "selected" : "")" @onclick="() => SetEdition(GameEdition.Base)">
+                    <span class="mode-title">Base game</span>
+                    <span class="mode-desc">The retail version.</span>
+                </button>
+                <button type="button" role="radio" aria-checked="@AriaBool(Owned.Edition == GameEdition.Exclusive)" data-testid="edition-exclusive"
+                        class="mode-tile @(Owned.Edition == GameEdition.Exclusive ? "selected" : "")" @onclick="() => SetEdition(GameEdition.Exclusive)">
+                    <span class="mode-title">Exclusive Edition</span>
+                    <span class="mode-desc">Adds Old Man of the Desert and Possible Futures.</span>
+                </button>
+            </div>
+
+            <h2 class="collection-heading">Which expansions do you own?</h2>
+            <div class="module-list">
+                @foreach (var module in ModuleCatalog.From(ModuleSource.Expansion))
+                {
+                    <ModuleRow Module="module" Checked="Owned.Has(module)" OnToggle="() => Toggle(module)" />
+                }
+            </div>
+
+            <h2 class="collection-heading">Which print-and-play extras do you have?</h2>
+            <div class="module-list">
+                @foreach (var module in ModuleCatalog.From(ModuleSource.PrintAndPlay))
+                {
+                    <ModuleRow Module="module" Checked="Owned.Has(module)" OnToggle="() => Toggle(module)"
+                               Note="Free download from cmon.com, for both editions." />
+                }
+            </div>
+
+            @if (Collection.SaveFailed)
+            {
+                <p class="small-print warning-text" role="status" data-testid="collection-warning">
+                    Your collection is not being saved: the browser storage is full or blocked.
+                </p>
+            }
+            <p class="muted small-print">Saved in this browser only. You can change it at any time; a game in progress is not affected.</p>
+            <button type="button" class="btn btn-primary btn-big" data-testid="collection-done" @onclick="Done">Done</button>
+        }
+    </section>
+</div>
+
+@code {
+    /// <summary>True when opened from the New game page, so Done returns there.</summary>
+    [SupplyParameterFromQuery(Name = "newGame")]
+    public bool FromNewGame { get; set; }
+
+    private GameCollection Owned => Collection.Current;
+
+    protected override void OnInitialized() => Collection.Changed += OnChanged;
+
+    private Task SetEdition(GameEdition edition) => Collection.SaveAsync(Owned with { Edition = edition });
+
+    private Task Toggle(GameModule module) => Collection.SaveAsync(Owned.Toggle(module.Id));
+
+    private async Task Done()
+    {
+        // Leaving everything as it is also counts as an answer: just the base game.
+        if (Collection.Chosen is null)
+        {
+            await Collection.SaveAsync(Owned);
+        }
+
+        Navigation.NavigateTo(FromNewGame ? "new" : "");
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Collection.Changed -= OnChanged;
+}

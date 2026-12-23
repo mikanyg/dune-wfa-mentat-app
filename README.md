@@ -13,7 +13,7 @@ The app cannot see the board, so each Harkonnen result is shown as a short fallb
 - **Desert Parchment** (light) and **Arrakis Night** (dark) themes.
 - Saved in the browser (localStorage) after every step, with **undo**.
 - Works offline once loaded (PWA). No server, no account.
-- Base game only. The Spacing Guild and Desert War are officially not compatible with Mahdi Solo Mode.
+- **My collection** remembers which edition and expansions you own. Games use the base game only for now; Smugglers, the Ecological Testing Station cards and the Exclusive Edition modules are shown as coming soon. The Spacing Guild and Desert War are officially not compatible with Mahdi Solo Mode.
 
 ## Project layout
 

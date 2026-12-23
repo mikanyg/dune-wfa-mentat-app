@@ -1,9 +1,12 @@
 @page "/new"
 @using Mahdi.Engine.Model
+@using Mahdi.Engine.Modules
 @using Microsoft.AspNetCore.Components.WebAssembly.Hosting
 @inject GameSession Session
+@inject CollectionService Collection
 @inject NavigationManager Navigation
 @inject IWebAssemblyHostEnvironment Environment
+@implements IDisposable
 
 <PageTitle>New game · Harkonnen Mentat</PageTitle>
 
@@ -29,17 +32,57 @@
         {
             <p class="small-print warning-text" data-testid="replace-warning">Starting a new game replaces the game in progress.</p>
         }
-        <p class="muted small-print">Expansions are not supported yet: The Spacing Guild and Desert War are not compatible with Mahdi Solo Mode.</p>
+        @if (Collection.IsLoaded)
+        {
+            <div class="module-picker" data-testid="module-picker">
+                @if (ModuleCatalog.NotCompatibleNotice(Collection.Current) is { } notice)
+                {
+                    <p class="small-print warning-text" data-testid="not-compatible">@notice</p>
+                }
+                @if (offered.Length > 0)
+                {
+                    <h2 class="collection-heading">Add to this game</h2>
+                    <div class="module-list">
+                        @foreach (var module in offered)
+                        {
+                            <ModuleRow Module="module" />
+                        }
+                    </div>
+                }
+                @if (Collection.Chosen is null)
+                {
+                    <p class="muted small-print">Own the Exclusive Edition, an expansion or extras?</p>
+                }
+                <a class="btn btn-ghost" href="collection?newGame=true" data-testid="change-collection">
+                    @(Collection.Chosen is null ? "Set up my collection" : "Change my collection")
+                </a>
+            </div>
+        }
         <button type="button" class="btn btn-primary btn-big" data-testid="start-game" @onclick="Start">Begin setup ▶</button>
     </section>
 </div>
 
 @code {
     private DiceMode mode = DiceMode.AppRolls;
+    private GameModule[] offered = [];
 
     /// <summary>Fixed seed for reproducible games; only honoured outside Production (used by end-to-end tests).</summary>
     [SupplyParameterFromQuery(Name = "seed")]
     public int? Seed { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Collection.Changed += OnCollectionChanged;
+        offered = [.. ModuleCatalog.OfferedTo(Collection.Current)];
+    }
+
+    private void OnCollectionChanged()
+    {
+        offered = [.. ModuleCatalog.OfferedTo(Collection.Current)];
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Collection.Changed -= OnCollectionChanged;
 
     private void Start()
     {

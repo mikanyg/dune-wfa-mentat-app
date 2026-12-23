@@ -27,6 +27,7 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
             await Expect(ById("turn-guidance")).Not.ToBeEmptyAsync();
             if (turn == 1)
             {
+                await Expect(ById("die-roll")).ToHaveCountAsync(0); // the result is hidden until the die lands
                 await SnapshotAsync("04-result");
             }
 
@@ -322,21 +323,6 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
         await BlockStorageAsync(false);
         await Tap("complete-turn");
         await Expect(ById("save-warning")).ToHaveCountAsync(0);
-    }
-
-    /// <summary>Makes localStorage writes throw, as a full or blocked browser storage does.</summary>
-    private async Task BlockStorageAsync(bool blocked)
-    {
-        await Page.EvaluateAsync(
-            """
-            blocked => {
-                window.realSetItem ??= Storage.prototype.setItem;
-                Storage.prototype.setItem = blocked
-                    ? () => { throw new DOMException("Blocked by the test", "QuotaExceededError"); }
-                    : window.realSetItem;
-            }
-            """,
-            blocked);
     }
 
     [TestCase("{ not json", "it is corrupt")]
