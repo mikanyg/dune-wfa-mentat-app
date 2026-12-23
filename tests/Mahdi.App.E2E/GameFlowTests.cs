@@ -324,21 +324,6 @@ public sealed partial class GameFlowTests(string device) : DeviceTest(device)
         await Expect(ById("save-warning")).ToHaveCountAsync(0);
     }
 
-    /// <summary>Makes localStorage writes throw, as a full or blocked browser storage does.</summary>
-    private async Task BlockStorageAsync(bool blocked)
-    {
-        await Page.EvaluateAsync(
-            """
-            blocked => {
-                window.realSetItem ??= Storage.prototype.setItem;
-                Storage.prototype.setItem = blocked
-                    ? () => { throw new DOMException("Blocked by the test", "QuotaExceededError"); }
-                    : window.realSetItem;
-            }
-            """,
-            blocked);
-    }
-
     [TestCase("{ not json", "it is corrupt")]
     [TestCase("""{"version":999,"diceMode":"AppRolls","seed":1,"history":[]}""", "its version is 999")]
     public async Task HomePage_UnusableSave_IsIgnoredAndLogged(string save, string reason)

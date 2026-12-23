@@ -108,6 +108,21 @@ public abstract class AppTest(string device) : PageTest
     protected async Task<int> AttributeAsync(string testId, string attribute) =>
         int.Parse(await ById(testId).GetAttributeAsync(attribute) ?? "-1");
 
+    /// <summary>Makes localStorage writes throw, as a full or blocked browser storage does.</summary>
+    protected async Task BlockStorageAsync(bool blocked)
+    {
+        await Page.EvaluateAsync(
+            """
+            blocked => {
+                window.realSetItem ??= Storage.prototype.setItem;
+                Storage.prototype.setItem = blocked
+                    ? () => { throw new DOMException("Blocked by the test", "QuotaExceededError"); }
+                    : window.realSetItem;
+            }
+            """,
+            blocked);
+    }
+
     /// <summary>Saves a screenshot under the test output folder and attaches it to the test result.</summary>
     protected async Task SnapshotAsync(string name)
     {
