@@ -3,9 +3,10 @@
 @using Mahdi.Engine.Model
 @using Mahdi.Engine.Rules
 @inject GameSession Session
+@inject DieThrower Thrower
 
 @* Action Resolution: one tap per Harkonnen turn. *@
-<div class="war-table" data-testid="war-table">
+<div class="war-table @(rolling ? "rolling" : "")" data-testid="war-table">
     @if (State.Dice.Pending is { } turn)
     {
         var guidance = Session.Guidance.Turn(State);
@@ -15,7 +16,26 @@
         <p class="turn-label">Harkonnen turn @(State.Dice.TurnsTaken + 1)</p>
         <section class="result-card frame" data-testid="result-card" data-face="@turn.Face">
             <header class="result-head">
-                <span class="result-die"><DieIcon Face="turn.Face" /></span>
+                <span class="die-spot">
+                    @if (rolling)
+                    {
+                        <span class="die-throw" aria-hidden="true" data-testid="die-roll" style="@throwStyle">
+                            <span class="die-shadow"></span>
+                            <span class="die-bounce">
+                                <span class="die-tumble">
+                                    <span class="die-cube">
+                                        @foreach (var side in SidesFrom(turn.Face))
+                                        {
+                                            <span class="die-side"><DieIcon Face="side" /></span>
+                                        }
+                                    </span>
+                                </span>
+                            </span>
+                        </span>
+                    }
+                    @* Hidden while the 3D die rolls; its only animation ("die-land") ends when the roll does. *@
+                    <span class="result-die" @onanimationend="Landed"><DieIcon Face="turn.Face" /></span>
+                </span>
                 <div class="result-title">
                     <h2 data-testid="result-face">@GuidanceBuilder.FaceName(turn.Face)</h2>
                     @if (shown.Title != GuidanceBuilder.FaceName(turn.Face))
@@ -95,14 +115,36 @@
     [Parameter, EditorRequired]
     public GameState State { get; set; } = default!;
 
+    /// <summary>The six sides of the Harkonnen die (Strategy is on it twice).</summary>
+    private static readonly DieFace[] Sides =
+        [DieFace.Strategy, DieFace.Mentat, DieFace.House, DieFace.Leadership, DieFace.Strategy, DieFace.Deployment];
+
+    /// <summary>All six sides, starting with the one the die lands on.</summary>
+    private static IEnumerable<DieFace> SidesFrom(DieFace result)
+    {
+        var start = Array.IndexOf(Sides, result);
+        return Sides[start..].Concat(Sides[..start]);
+    }
+
+    /// <summary>True from an app roll until the die has landed; a reload or a Truthtrance result shows no animation.</summary>
+    private bool rolling;
+
+    /// <summary>Distance, height and spin of the current throw, as CSS variables.</summary>
+    private string? throwStyle;
+
     private void Roll()
     {
         Session.SetUseRegularAction(false);
-        Session.Execute(new RollHarkonnenDie());
+        var animate = State.Dice.ForcedFace is null && State.DiceMode == DiceMode.AppRolls;
+        throwStyle = animate ? Thrower.NextStyle() : null; // measured before the result card replaces this one
+        rolling = Session.Execute(new RollHarkonnenDie()) && animate;
     }
+
+    private void Landed() => rolling = false;
 
     private void Pick(DieFace face)
     {
+        rolling = false;
         Session.SetUseRegularAction(false);
         Session.Execute(new EnterHarkonnenDie(face));
     }
@@ -117,6 +159,7 @@
 
     private void Complete()
     {
+        rolling = false;
         var specialUsed = !Session.UseRegularAction;
         Session.SetUseRegularAction(false);
         Session.Execute(new CompleteHarkonnenTurn(specialUsed));
