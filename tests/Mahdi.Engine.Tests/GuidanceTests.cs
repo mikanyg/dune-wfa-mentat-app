@@ -240,7 +240,7 @@ public class GuidanceTests
     [Test]
     public void Setup_NewGame_ListsTheLeadersInPlayAtTheStart()
     {
-        var guidance = GuidanceBuilder.Setup();
+        var guidance = GuidanceBuilder.Setup(TestGame.New().State);
 
         using (Assert.EnterMultipleScope())
         {
@@ -252,7 +252,7 @@ public class GuidanceTests
     [Test]
     public void Setup_HarkonnenDeploymentTokens_RevealedInTheSettlementsBeforeTheyArePooled()
     {
-        var steps = GuidanceBuilder.Setup().Steps.Select(s => s.Text).ToList();
+        var steps = GuidanceBuilder.Setup(TestGame.New().State).Steps.Select(s => s.Text).ToList();
         var reveal = steps.FindIndex(s => s.Contains("1 black and 1 silver Harkonnen Starting Deployment token in each Settlement"));
         var pool = steps.FindIndex(s => s.Contains("into one pool"));
 
@@ -261,7 +261,7 @@ public class GuidanceTests
             Assert.That(reveal, Is.GreaterThanOrEqualTo(0));
             Assert.That(steps[reveal], Does.Contain("flip them faceup and replace them with the matching figures"));
             Assert.That(pool, Is.GreaterThan(reveal));
-            Assert.That(GuidanceBuilder.Setup().RuleReference, Does.Contain("37").And.Contain("42"));
+            Assert.That(GuidanceBuilder.Setup(TestGame.New().State).RuleReference, Does.Contain("37").And.Contain("42"));
         }
     }
 

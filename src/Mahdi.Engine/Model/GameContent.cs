@@ -9,7 +9,8 @@ public sealed record GameContent(
     SupremacyTrack Supremacy,
     ImmutableArray<TacticalCard> TacticalCards,
     ImmutableArray<LeaderDefinition> Leaders,
-    ImmutableArray<BanDefinition> Bans)
+    ImmutableArray<BanDefinition> Bans,
+    ImmutableArray<StationCard> StationCards)
 {
     public SpiceMustFlowRow RowForStep(int step) => SpiceMustFlow.Single(r => r.Step == step);
 
@@ -18,6 +19,8 @@ public sealed record GameContent(
     public int BottomStep => SpiceMustFlow.Min(r => r.Step);
 
     public TacticalCard Card(string id) => TacticalCards.Single(c => c.Id == id);
+
+    public StationCard StationCard(string id) => StationCards.Single(c => c.Id == id);
 
     public LeaderDefinition Leader(LeaderId id) => Leaders.Single(l => l.Id == id);
 
@@ -62,5 +65,10 @@ public sealed record LeaderDefinition(
     bool DeployFirst,
     bool GrantsBeneGesserit,
     string Special);
+
+/// <summary>An Ecological Testing Station card (optional print-and-play module), paraphrased.</summary>
+/// <param name="Note">A clarification for solo play.</param>
+/// <param name="KeepsToken">The station token stays on the board until the End of the Round.</param>
+public sealed record StationCard(string Id, string Name, string Effect, string Note, bool KeepsToken = false);
 
 public sealed record BanDefinition(ImperiumPower Power, string Name, string Title, string Effect, string SoloEffect);

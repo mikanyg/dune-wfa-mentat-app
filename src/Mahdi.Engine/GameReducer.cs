@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Mahdi.Engine.Events;
 using Mahdi.Engine.Model;
+using Mahdi.Engine.Modules;
 using Mahdi.Engine.Rules;
 
 namespace Mahdi.Engine;
@@ -14,9 +15,10 @@ public static class GameReducer
     /// <summary>Regeneration Tank "Start here" space; the Leader returns after the 1 space.</summary>
     public const int TankStart = 5;
 
-    public static GameState Initial(GameContent content, DiceMode mode) => new()
+    public static GameState Initial(GameContent content, DiceMode mode, params ImmutableArray<ModuleId> modules) => new()
     {
         DiceMode = mode,
+        Modules = modules,
         Imperium = Enum.GetValues<ImperiumPower>().ToImmutableDictionary(p => p, _ => content.TopStep),
         Tactical = TacticalState.Empty,
         Leaders = content.Leaders.ToImmutableDictionary(
@@ -27,7 +29,11 @@ public static class GameReducer
     public static GameState Apply(GameContent content, GameState state, GameEvent e) => e switch
     {
         SetupCompleted => state,
-        DiceModeChanged x => state with { DiceMode = x.Mode },
+        DiceModeChanged x => state with
+        {
+            DiceMode = x.Mode,
+            LastPlayerDrivenRound = x.Mode == DiceMode.AppRolls ? state.Round : state.LastPlayerDrivenRound,
+        },
         RoundStarted x => StartRound(content, state, x),
         RoundStartConfirmed => state with { Phase = Phase.VehiclePlacement },
         VehiclesPlaced => state with { Phase = Phase.ActionResolution },
@@ -87,6 +93,7 @@ public static class GameReducer
                 "Second Hawat's Scheming: discard both cards and apply the card's usual effect.")
             : Notify(state with { HawatsSchemingOnTable = true }, NoticeKind.Info,
                 "First Hawat's Scheming: place it next to the board. It has no effect until a second one is played."),
+        StationCardDrawn x => DrawStationCard(state, x),
         AtreidesVictoryDeclared => state with { Outcome = GameOutcome.AtreidesVictory, Phase = Phase.GameOver },
         BattleStarted x => state with
         {
@@ -112,6 +119,17 @@ public static class GameReducer
         {
             yield return i % 2 == 0 ? start : Other(start);
         }
+    }
+
+    private static GameState DrawStationCard(GameState state, StationCardDrawn x)
+    {
+        var drawn = state.StationCards;
+        if (x.LastWasUsed && !drawn.IsEmpty)
+        {
+            drawn = drawn.SetItem(drawn.Length - 1, drawn[^1] with { UsedBefore = true });
+        }
+
+        return state with { StationCards = drawn.Add(new DrawnStationCard(x.CardId, state.Round)) };
     }
 
     private static GameState StartRound(GameContent content, GameState state, RoundStarted x)

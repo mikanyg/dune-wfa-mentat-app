@@ -1,8 +1,10 @@
+using System.Collections.Immutable;
 using Mahdi.Engine;
 using Mahdi.Engine.Commands;
 using Mahdi.Engine.Content;
 using Mahdi.Engine.Guidance;
 using Mahdi.Engine.Model;
+using Mahdi.Engine.Modules;
 using Mahdi.Engine.Persistence;
 using Microsoft.Extensions.Logging;
 
@@ -58,9 +60,9 @@ public sealed class GameSession(GameStore store, ILogger<GameSession> logger)
     /// <summary>Restores the saved game once per app start.</summary>
     public Task EnsureLoadedAsync() => loading ??= LoadAsync();
 
-    public void StartNew(DiceMode mode, int seed)
+    public void StartNew(DiceMode mode, int seed, ImmutableArray<ModuleId> modules)
     {
-        Game = new Game(Content, mode, seed);
+        Game = new Game(Content, mode, seed, modules);
         LastError = null;
         UseRegularAction = false;
         Persist();

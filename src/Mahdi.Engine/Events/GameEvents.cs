@@ -39,6 +39,7 @@ namespace Mahdi.Engine.Events;
 [JsonDerivedType(typeof(LeaderEnteredPlay), "leaderEnteredPlay")]
 [JsonDerivedType(typeof(NextDeckSet), "nextDeckSet")]
 [JsonDerivedType(typeof(HawatsSchemingPlayed), "hawatsScheming")]
+[JsonDerivedType(typeof(StationCardDrawn), "stationCardDrawn")]
 [JsonDerivedType(typeof(AtreidesVictoryDeclared), "atreidesVictory")]
 [JsonDerivedType(typeof(BattleStarted), "battleStarted")]
 [JsonDerivedType(typeof(BattleRoundFought), "battleRoundFought")]
@@ -135,6 +136,9 @@ public sealed record LeaderEnteredPlay(LeaderId Leader) : GameEvent;
 public sealed record NextDeckSet(PlanningDeck Deck) : GameEvent;
 
 public sealed record HawatsSchemingPlayed : GameEvent;
+
+/// <param name="LastWasUsed">It replaces the previous card, which had already been used at the table.</param>
+public sealed record StationCardDrawn(string CardId, bool LastWasUsed = false) : GameEvent;
 
 public sealed record AtreidesVictoryDeclared : GameEvent;
 

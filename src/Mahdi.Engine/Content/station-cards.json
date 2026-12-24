@@ -1,0 +1,32 @@
+[
+  {
+    "id": "harkonnen-ambush", "name": "Harkonnen Ambush",
+    "effect": "Roll 3 Combat dice against your Legion in this Area: 1 Hit for each Sword and 2 Hits for each Special (star). If any Atreides Unit survives, advance the Jihad marker 2 steps.",
+    "note": "This is not a battle: the Harkonnens use no Reinforcements cards."
+  },
+  {
+    "id": "panoplia-propheticus", "name": "Panoplia Propheticus",
+    "effect": "If Paul or Jessica is in this Area, advance the Kwisatz Haderach marker 2 steps.",
+    "note": "If neither of them is here, the card has no effect."
+  },
+  {
+    "id": "sandworm-nest", "name": "Sandworm Nest",
+    "effect": "Place 1 Sandworm in an adjacent empty Desert Area of your choice.",
+    "note": "Empty means that the Area holds no figures and no tokens."
+  },
+  {
+    "id": "secret-palmary", "name": "Secret Palmary", "keepsToken": true,
+    "effect": "Reveal the station token, but leave it on the board. If Atreides Units are in its Area at the start of the End of the Round, advance the Sand Dwellers marker 2 steps. Then discard the token either way.",
+    "note": "The app reminds you at the End of the Round."
+  },
+  {
+    "id": "terraforming-equipment", "name": "Terraforming Equipment",
+    "effect": "Perform a Desert Power action at once.",
+    "note": "You do not need fewer unused dice than the Harkonnens for it."
+  },
+  {
+    "id": "the-lost-sietch", "name": "The Lost Sietch",
+    "effect": "Place 1 Atreides Deployment token and 1 Naib Leader in this Area.",
+    "note": "This is not a voluntary reveal: add no card to the Reinforcements deck."
+  }
+]

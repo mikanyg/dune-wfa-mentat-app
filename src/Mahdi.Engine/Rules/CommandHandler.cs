@@ -108,6 +108,17 @@ public static class CommandHandler
 
                 break;
 
+            case DrawStationCard x:
+                Require(StationDeck.InPlay(state), "This game is played without the Ecological Testing Station cards.");
+                Require(state.DiceMode == DiceMode.AppRolls, "Player-driven mode: draw the card from your own deck.");
+                Require(state.Phase != Phase.Setup, "Finish the setup first.");
+                Require(!x.LastWasUsed || (StationDeck.MayHaveUsedCards(state) && !state.StationCards.IsEmpty),
+                    "There is no station card to replace.");
+                var stationCards = StationDeck.Remaining(content, state);
+                Require(!stationCards.IsEmpty, "All Ecological Testing Station cards have been drawn.");
+                batch.Emit(new StationCardDrawn(stationCards[random.Next(stationCards.Length)].Id, x.LastWasUsed));
+                break;
+
             case CompleteHarkonnenTurn x:
                 Require(state.Phase == Phase.ActionResolution && state.Dice.Pending is not null, "No Harkonnen turn in progress.");
                 batch.Emit(new HarkonnenTurnCompleted(x.SpecialUsed && state.Dice.Pending!.SpecialLeader is not null));

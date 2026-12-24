@@ -33,6 +33,9 @@ public enum ModuleSource
 
 public enum ModuleStatus
 {
+    /// <summary>The app knows its rules: it can be added to a new game.</summary>
+    Supported,
+
     /// <summary>Shown when starting a new game, but not selectable: the app does not know its rules yet.</summary>
     ComingSoon,
 

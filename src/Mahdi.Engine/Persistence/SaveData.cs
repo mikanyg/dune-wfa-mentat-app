@@ -10,11 +10,13 @@ namespace Mahdi.Engine.Persistence;
 /// <summary>
 /// A saved game: the seed plus the event history, grouped per command so undo removes one command.
 /// </summary>
+/// <param name="Modules">Optional modules in play; null when there are none, as in saves from before modules.</param>
 public sealed record SaveData(
     int Version,
     DiceMode DiceMode,
     int Seed,
-    ImmutableArray<ImmutableArray<GameEvent>> History)
+    ImmutableArray<ImmutableArray<GameEvent>> History,
+    ImmutableArray<ModuleId>? Modules = null)
 {
     public const int CurrentVersion = 1;
 

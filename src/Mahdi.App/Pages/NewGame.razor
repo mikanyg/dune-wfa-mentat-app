@@ -45,7 +45,14 @@
                     <div class="module-list">
                         @foreach (var module in offered)
                         {
-                            <ModuleRow Module="module" />
+                            @if (module.Status == ModuleStatus.Supported)
+                            {
+                                <ModuleRow Module="module" Checked="added.Contains(module.Id)" OnToggle="() => Toggle(module.Id)" />
+                            }
+                            else
+                            {
+                                <ModuleRow Module="module" />
+                            }
                         }
                     </div>
                 }
@@ -64,6 +71,7 @@
 
 @code {
     private DiceMode mode = DiceMode.AppRolls;
+    private readonly HashSet<ModuleId> added = [];
     private GameModule[] offered = [];
 
     /// <summary>Fixed seed for reproducible games; only honoured outside Production (used by end-to-end tests).</summary>
@@ -84,10 +92,18 @@
 
     public void Dispose() => Collection.Changed -= OnCollectionChanged;
 
+    private void Toggle(ModuleId module)
+    {
+        if (!added.Remove(module))
+        {
+            added.Add(module);
+        }
+    }
+
     private void Start()
     {
         var seed = Seed is { } fixedSeed && !Environment.IsProduction() ? fixedSeed : Random.Shared.Next();
-        Session.StartNew(mode, seed);
+        Session.StartNew(mode, seed, [.. added.Order()]);
         Navigation.NavigateTo("game");
     }
 }

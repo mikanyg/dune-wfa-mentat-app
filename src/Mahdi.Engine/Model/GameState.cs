@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Mahdi.Engine.Modules;
 
 namespace Mahdi.Engine.Model;
 
@@ -8,6 +9,12 @@ namespace Mahdi.Engine.Model;
 public sealed record GameState
 {
     public required DiceMode DiceMode { get; init; }
+
+    /// <summary>The optional modules this game is played with, chosen when it started.</summary>
+    public ImmutableArray<ModuleId> Modules { get; init; } = [];
+
+    /// <summary>The last round in which the game switched from player-driven to app-driven, if it ever did.</summary>
+    public int? LastPlayerDrivenRound { get; init; }
 
     public Phase Phase { get; init; } = Phase.Setup;
 
@@ -34,6 +41,9 @@ public sealed record GameState
 
     /// <summary>A first Hawat's Scheming card lies next to the board.</summary>
     public bool HawatsSchemingOnTable { get; init; }
+
+    /// <summary>Ecological Testing Station cards the app has drawn, oldest first.</summary>
+    public ImmutableArray<DrawnStationCard> StationCards { get; init; } = [];
 
     public SpiceResult? LastSpiceResult { get; init; }
 
@@ -63,6 +73,9 @@ public sealed record TacticalState(
 {
     public static TacticalState Empty { get; } = new([], null, null, []);
 }
+
+/// <param name="UsedBefore">The player had already used this card at the table, so another one was drawn instead.</param>
+public sealed record DrawnStationCard(string CardId, int Round, bool UsedBefore = false);
 
 public sealed record DiceState
 {
