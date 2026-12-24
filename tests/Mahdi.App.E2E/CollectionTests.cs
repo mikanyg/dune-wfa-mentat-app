@@ -47,11 +47,14 @@ public sealed class CollectionTests(string device) : DeviceTest(device)
 
         // Offered, but not selectable until the app knows the rules.
         await Expect(ById("start-game")).ToBeInViewportAsync();
-        foreach (var module in new[] { "Smugglers", "EcologicalTestingStations", "OldManOfTheDesert", "PossibleFutures" })
+        foreach (var module in new[] { "Smugglers", "OldManOfTheDesert", "PossibleFutures" })
         {
             await Expect(ById($"module-{module}")).ToContainTextAsync("Coming soon");
             await Expect(ById($"module-{module}")).ToBeDisabledAsync();
         }
+
+        await Expect(ById("module-EcologicalTestingStations")).ToContainTextAsync("Works with Mahdi Solo");
+        await Expect(ById("module-EcologicalTestingStations")).ToBeEnabledAsync();
 
         await Expect(ById("module-DesertWar")).ToHaveCountAsync(0);
         await Expect(ById("not-compatible")).ToContainTextAsync("Leave Desert War in the box");

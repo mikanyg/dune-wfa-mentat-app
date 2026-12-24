@@ -2,25 +2,27 @@ using System.Collections.Immutable;
 using Mahdi.Engine.Commands;
 using Mahdi.Engine.Events;
 using Mahdi.Engine.Model;
+using Mahdi.Engine.Modules;
 using Mahdi.Engine.Persistence;
 using Mahdi.Engine.Rules;
 
 namespace Mahdi.Engine;
 
 /// <summary>
-/// A game in progress: the seed, the initial dice mode and the event history grouped per command.
+/// A game in progress: the seed, the initial dice mode, the optional modules and the event history grouped per command.
 /// State is always the replay of the history, which makes undo a matter of dropping the last command.
 /// </summary>
 public sealed class Game
 {
     private readonly List<ImmutableArray<GameEvent>> history = [];
 
-    public Game(GameContent content, DiceMode diceMode, int seed)
+    public Game(GameContent content, DiceMode diceMode, int seed, params ImmutableArray<ModuleId> modules)
     {
         Content = content;
         InitialDiceMode = diceMode;
         Seed = seed;
-        State = GameReducer.Initial(content, diceMode);
+        Modules = modules;
+        State = GameReducer.Initial(content, diceMode, modules);
     }
 
     public GameContent Content { get; }
@@ -28,6 +30,8 @@ public sealed class Game
     public DiceMode InitialDiceMode { get; }
 
     public int Seed { get; }
+
+    public ImmutableArray<ModuleId> Modules { get; }
 
     public GameState State { get; private set; }
 
@@ -68,21 +72,22 @@ public sealed class Game
         }
 
         history.RemoveAt(history.Count - 1);
-        State = Replay(Content, InitialDiceMode, history);
+        State = Replay();
     }
 
-    public SaveData ToSave() => new(SaveData.CurrentVersion, InitialDiceMode, Seed, [.. history]);
+    public SaveData ToSave() =>
+        new(SaveData.CurrentVersion, InitialDiceMode, Seed, [.. history], Modules.IsEmpty ? null : Modules);
 
     public static Game FromSave(GameContent content, SaveData save)
     {
-        var game = new Game(content, save.DiceMode, save.Seed);
+        var game = new Game(content, save.DiceMode, save.Seed, save.Modules ?? []);
         game.history.AddRange(save.History);
-        game.State = Replay(content, save.DiceMode, game.history);
+        game.State = game.Replay();
         return game;
     }
 
-    private static GameState Replay(GameContent content, DiceMode mode, IEnumerable<ImmutableArray<GameEvent>> batches) =>
-        batches.Aggregate(
-            GameReducer.Initial(content, mode),
-            (state, batch) => batch.Aggregate(state with { Notices = [] }, (s, e) => GameReducer.Apply(content, s, e)));
+    private GameState Replay() =>
+        history.Aggregate(
+            GameReducer.Initial(Content, InitialDiceMode, Modules),
+            (state, batch) => batch.Aggregate(state with { Notices = [] }, (s, e) => GameReducer.Apply(Content, s, e)));
 }

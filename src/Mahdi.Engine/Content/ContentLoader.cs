@@ -21,7 +21,8 @@ public static class ContentLoader
             Read("supremacy-track.json", context.SupremacyTrack),
             Read("tactical-cards.json", context.ImmutableArrayTacticalCard),
             Read("leaders.json", context.ImmutableArrayLeaderDefinition),
-            Read("bans.json", context.ImmutableArrayBanDefinition));
+            Read("bans.json", context.ImmutableArrayBanDefinition),
+            Read("station-cards.json", context.ImmutableArrayStationCard));
     }
 
     private static T Read<T>(string file, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo)
@@ -41,4 +42,5 @@ public static class ContentLoader
 [JsonSerializable(typeof(ImmutableArray<TacticalCard>))]
 [JsonSerializable(typeof(ImmutableArray<LeaderDefinition>))]
 [JsonSerializable(typeof(ImmutableArray<BanDefinition>))]
+[JsonSerializable(typeof(ImmutableArray<StationCard>))]
 internal sealed partial class ContentJsonContext : JsonSerializerContext;

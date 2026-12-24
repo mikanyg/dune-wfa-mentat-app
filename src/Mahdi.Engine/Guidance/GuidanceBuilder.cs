@@ -46,7 +46,7 @@ public sealed class GuidanceBuilder(GameContent content)
             ? $"{content.Card(id).Sietch} ({SectorName(content.Card(id).Sector)})"
             : "None";
 
-    public static Guidance Setup() => new(
+    public static Guidance Setup(GameState state) => new(
         "Setup",
         "Set up as for a 2-player game, with these solo changes:",
         null,
@@ -57,9 +57,40 @@ public sealed class GuidanceBuilder(GameContent content)
             new("Then put both sets of Harkonnen Starting Deployment tokens into one pool. Tokens from it are placed facedown when a Harkonnen Legion leaves a Settlement."),
             new("Keep the Harkonnen Planning decks (House Harkonnen and Corrino Ally) near the board. The Harkonnens hold no hand of cards."),
             new("Leader cards in play at the start: Baron Harkonnen, Beast Rabban and Captain Aramsham."),
+            .. StationSetup(state),
         ],
         ["If you can, you choose: whenever several options meet the Harkonnen criteria, pick the one that hurts the Atreides most."],
         "Rulebook pp. 37 and 42");
+
+    private static ImmutableArray<GuidanceStep> StationSetup(GameState state)
+    {
+        if (!StationDeck.InPlay(state))
+        {
+            return [];
+        }
+
+        return state.DiceMode == DiceMode.AppRolls
+            ? [new("Ecological Testing Station cards: the app draws them for you, so you do not need the printed deck. Place the station tokens as usual.")]
+            : [new("Shuffle the 6 Ecological Testing Station cards and place them facedown next to the board.")];
+    }
+
+    /// <summary>The station card that leaves its token on the board is resolved before anything else in this phase.</summary>
+    private ImmutableArray<GuidanceStep> StationEndOfRound(GameState state)
+    {
+        if (!StationDeck.InPlay(state))
+        {
+            return [];
+        }
+
+        if (StationDeck.WaitingCard(content, state) is { } card)
+        {
+            return [new($"{card.Name}: if Atreides Units are in the Area with the revealed station token, advance the Sand Dwellers marker 2 steps. Then discard the token either way.") { Important = true }];
+        }
+
+        return StationDeck.PlayerMayHaveWaitingCard(content, state)
+            ? [new("If a Testing Station card left its token on the board, resolve that card now.") { Important = true }]
+            : [];
+    }
 
     public Guidance RoundStart(GameState state)
     {
@@ -265,6 +296,7 @@ public sealed class GuidanceBuilder(GameContent content)
         var from = state.Supremacy;
         var to = Math.Min(content.Supremacy.Max, from + 1);
         var steps = ImmutableArray.CreateBuilder<GuidanceStep>();
+        steps.AddRange(StationEndOfRound(state));
         steps.Add(new("Atreides: claim End of the Round Prescience cards (at most 2 per round), then check your Secret Objective."));
         steps.Add(new("Remove all Ornithopters and Carryalls from the board."));
         steps.Add(new("You may replace Atreides Named Leaders on the board with Generic ones. Harkonnen Named Leaders stay (solo)."));

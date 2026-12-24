@@ -3,8 +3,8 @@ using System.Collections.Immutable;
 namespace Mahdi.Engine.Modules;
 
 /// <summary>
-/// All expansions and optional modules, with their Mahdi Solo support. To support one, add its rules to the engine,
-/// add a "supported" <see cref="ModuleStatus"/> that the New game page can select, and store the choice with the game.
+/// All expansions and optional modules, with their Mahdi Solo support. To support one, add its rules to the engine
+/// (guarded by <see cref="Model.GameState.Modules"/>) and set its status to <see cref="ModuleStatus.Supported"/>.
 /// </summary>
 public static class ModuleCatalog
 {
@@ -13,7 +13,7 @@ public static class ModuleCatalog
         new(ModuleId.Smugglers, "Smugglers", ModuleSource.Expansion, ModuleStatus.ComingSoon),
         new(ModuleId.SpacingGuild, "The Spacing Guild", ModuleSource.Expansion, ModuleStatus.NotCompatible),
         new(ModuleId.DesertWar, "Desert War", ModuleSource.Expansion, ModuleStatus.NotCompatible),
-        new(ModuleId.EcologicalTestingStations, "Ecological Testing Station cards", ModuleSource.PrintAndPlay, ModuleStatus.ComingSoon),
+        new(ModuleId.EcologicalTestingStations, "Ecological Testing Station cards", ModuleSource.PrintAndPlay, ModuleStatus.Supported),
         new(ModuleId.OldManOfTheDesert, "Old Man of the Desert", ModuleSource.ExclusiveEdition, ModuleStatus.ComingSoon),
         new(ModuleId.PossibleFutures, "Possible Futures", ModuleSource.ExclusiveEdition, ModuleStatus.ComingSoon),
     ];

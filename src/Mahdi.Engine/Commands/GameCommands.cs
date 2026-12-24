@@ -73,6 +73,10 @@ public sealed record SetNextDeck(PlanningDeck Deck) : GameCommand;
 
 public sealed record PlayHawatsScheming : GameCommand;
 
+/// <summary>App-driven: draw an Ecological Testing Station card for the station the Atreides took.</summary>
+/// <param name="LastWasUsed">The previous card was already used at the table (player-driven part of the game): replace it.</param>
+public sealed record DrawStationCard(bool LastWasUsed = false) : GameCommand;
+
 public sealed record DeclareAtreidesVictory : GameCommand;
 
 /// <param name="SpecialUsed">

@@ -1,0 +1,120 @@
+@using Mahdi.Engine.Commands
+@using Mahdi.Engine.Model
+@using Mahdi.Engine.Rules
+@inject GameSession Session
+
+@* "Testing Station taken": app-driven, the app draws the card and lists the drawn ones; player-driven, help with the
+   card the player drew. The effects of cards that have not been drawn are never shown, to keep them a surprise. *@
+<div class="station-panel" data-testid="station-panel">
+    @if (drawn is not null)
+    {
+        <StationCardView @key="drawn.Id" Card="drawn" Flip="true" />
+        <div class="station-result">
+            @if (!drawn.KeepsToken)
+            {
+                <p>Then discard the station token without looking at its symbol.</p>
+            }
+            @if (StationDeck.MayHaveUsedCards(State) && !Remaining.IsEmpty)
+            {
+                <button type="button" class="btn btn-ghost" data-testid="station-used" @onclick="() => Draw(lastWasUsed: true)">
+                    Used already at the table? Draw another
+                </button>
+            }
+            <button type="button" class="btn btn-primary btn-big" data-testid="station-done" @onclick="OnDone">Done</button>
+        </div>
+    }
+    else if (revealed)
+    {
+        <p class="sheet-lead" data-testid="station-revealed">
+            Reveal the token and advance the Prescience marker it shows 1 step. Then discard the token.
+        </p>
+        <button type="button" class="btn btn-primary btn-big" data-testid="station-done" @onclick="OnDone">Done</button>
+    }
+    else
+    {
+        <p class="sheet-lead">Your Legion ended its move on a station, or advanced there after a battle. Choose before you look at the token.</p>
+        <p class="muted">A card can help you or hurt you.</p>
+        @if (State.DiceMode == DiceMode.AppRolls)
+        {
+            <div class="sheet-grid">
+                <button type="button" class="sheet-tile" data-testid="station-reveal" @onclick="() => revealed = true">
+                    <span class="tile-title">Reveal the token</span>
+                    <span class="tile-desc">+1 on the Prescience marker it shows</span>
+                </button>
+                <button type="button" class="sheet-tile" data-testid="station-draw" disabled="@Remaining.IsEmpty" @onclick="() => Draw(lastWasUsed: false)">
+                    <span class="tile-title">Draw a card</span>
+                    <span class="tile-desc">@CardsLeft</span>
+                </button>
+            </div>
+        }
+        else
+        {
+            <ul class="station-choices">
+                <li><strong>Reveal the token:</strong> advance the Prescience marker it shows 1 step.</li>
+                <li><strong>Or draw a card</strong> from your deck, follow it and ignore the token's symbol.</li>
+            </ul>
+            <details data-testid="station-help">
+                <summary data-testid="station-help-toggle">Help with a card I drew</summary>
+                <div class="choice-grid">
+                    @foreach (var card in Session.Content.StationCards)
+                    {
+                        <button type="button" class="choice @(helped == card ? "selected" : "")" aria-pressed="@AriaBool(helped == card)"
+                                data-testid="station-help-@card.Id" @onclick="() => helped = card">@card.Name</button>
+                    }
+                </div>
+                @if (helped is not null)
+                {
+                    <StationCardView Card="helped" />
+                }
+            </details>
+        }
+
+        @if (!State.StationCards.IsEmpty)
+        {
+            <section class="station-drawn" data-testid="station-drawn" data-count="@State.StationCards.Length">
+                <h3>Drawn this game</h3>
+                @if (State.DiceMode == DiceMode.Physical)
+                {
+                    <p class="muted small-print">The app drew these cards. Take them out of your deck.</p>
+                }
+                @foreach (var past in State.StationCards)
+                {
+                    var card = Session.Content.StationCard(past.CardId);
+                    <details @key="past.CardId" data-testid="drawn-@past.CardId">
+                        <summary>@card.Name · @(past.UsedBefore ? "used earlier at the table" : $"round {past.Round}")</summary>
+                        <StationCardView Card="card" />
+                    </details>
+                }
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private StationCard? drawn;
+    private StationCard? helped;
+    private bool revealed;
+
+    [Parameter, EditorRequired]
+    public GameState State { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnDone { get; set; }
+
+    private System.Collections.Immutable.ImmutableArray<StationCard> Remaining => StationDeck.Remaining(Session.Content, State);
+
+    private string CardsLeft => Remaining.Length switch
+    {
+        0 => "All cards are drawn",
+        1 => "1 card left",
+        var count => $"{count} cards left",
+    };
+
+    private void Draw(bool lastWasUsed)
+    {
+        if (Session.Execute(new DrawStationCard(lastWasUsed)) && Session.State is { } state)
+        {
+            drawn = Session.Content.StationCard(state.StationCards[^1].CardId);
+        }
+    }
+}

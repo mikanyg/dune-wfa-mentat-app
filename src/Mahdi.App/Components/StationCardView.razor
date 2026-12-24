@@ -1,0 +1,23 @@
+@using Mahdi.Engine.Model
+
+@* An Ecological Testing Station card in the app's own design (no game art). With Flip it starts facedown and turns over. *@
+<article class="station-card @(Flip ? "flipping" : "")" data-testid="station-card" data-card="@Card.Id">
+    @if (Flip)
+    {
+        <div class="station-back" aria-hidden="true"><StationIcon /></div>
+    }
+    <div class="station-front" data-testid="station-front">
+        <StationIcon />
+        <h3 class="station-name">@Card.Name</h3>
+        <p>@Card.Effect</p>
+        <p class="muted small-print">@Card.Note</p>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public StationCard Card { get; set; } = default!;
+
+    [Parameter]
+    public bool Flip { get; set; }
+}

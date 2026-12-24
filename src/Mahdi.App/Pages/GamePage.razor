@@ -55,7 +55,7 @@ else
             @switch (state.Phase)
             {
                 case Phase.Setup:
-                    <GuidanceCard Guidance="GuidanceBuilder.Setup()" Class="frame" NotesOpen="true" TestId="setup-guidance" />
+                    <GuidanceCard Guidance="GuidanceBuilder.Setup(state)" Class="frame" NotesOpen="true" TestId="setup-guidance" />
                     <button type="button" class="btn btn-primary btn-big" data-testid="confirm-phase"
                             @onclick="() => Session.Execute(new CompleteSetup())">Setup done: start round 1 ▶</button>
                     break;

@@ -1632,6 +1632,10 @@ details[open] > summary::before {
     color: var(--text-muted);
 }
 
+.module-status.supported {
+    color: var(--atreides);
+}
+
 .module-status.not-compatible {
     color: var(--harkonnen);
 }
@@ -2704,5 +2708,168 @@ details[open] > summary::before {
         height: 36px;
         padding: 7px;
         border-radius: 9px;
+    }
+}
+
+/* ---------- Testing Station cards (optional module) ---------- */
+
+.station-panel {
+    --flip-time: 800ms;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.station-panel .btn-big {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+}
+
+.station-choices {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.station-drawn {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule-soft);
+}
+
+.station-result {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+}
+
+/* Both sides share one grid cell, so the back is exactly as large as the front. */
+.station-card {
+    display: grid;
+    width: min(100%, 420px);
+    margin: 4px auto;
+}
+
+.station-front,
+.station-back {
+    grid-area: 1 / 1;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.station-front {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 20px;
+    border: 2px solid var(--rule);
+    background: var(--surface-2);
+    text-align: center;
+}
+
+.station-front .station-icon {
+    width: 44px;
+    height: 44px;
+    color: var(--accent-strong);
+}
+
+.station-front p {
+    margin: 0;
+}
+
+.station-name {
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 1.15rem;
+}
+
+.station-back {
+    display: grid;
+    place-items: center;
+    border: 6px solid #0f2a2c;
+    background:
+        repeating-linear-gradient(45deg, rgba(233, 220, 192, 0.07) 0 2px, transparent 2px 14px),
+        repeating-linear-gradient(-45deg, rgba(233, 220, 192, 0.07) 0 2px, transparent 2px 14px),
+        #1d4a4c;
+    color: #e6dcc0;
+}
+
+.station-back .station-icon {
+    width: 84px;
+    height: 84px;
+}
+
+/* The back turns to its edge, then the front continues from there. The front stays hidden until then, so the card is
+   not given away. The rest appears once the card lies open. */
+.flipping .station-back {
+    animation: station-back var(--flip-time) both;
+}
+
+.flipping .station-front {
+    animation: station-front var(--flip-time) both;
+}
+
+.flipping + .station-result {
+    animation: station-result 200ms var(--flip-time) ease-out both;
+}
+
+@keyframes station-back {
+    0%, 25% { transform: perspective(900px) rotateY(0deg); animation-timing-function: ease-in; }
+    60% { transform: perspective(900px) rotateY(90deg); visibility: visible; }
+    61%, 100% { transform: perspective(900px) rotateY(90deg); visibility: hidden; }
+}
+
+@keyframes station-front {
+    0%, 59% { transform: perspective(900px) rotateY(-90deg); visibility: hidden; }
+    60% { transform: perspective(900px) rotateY(-90deg); visibility: visible; animation-timing-function: ease-out; }
+    100% { transform: perspective(900px) rotateY(0deg); visibility: visible; }
+}
+
+@keyframes station-result {
+    0% { opacity: 0; visibility: hidden; }
+    100% { opacity: 1; visibility: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .station-back {
+        display: none;
+    }
+
+    .flipping .station-front,
+    .flipping + .station-result {
+        animation: none;
+    }
+}
+
+@media (max-height: 520px) {
+    .station-panel {
+        gap: 8px;
+    }
+
+    .station-card {
+        width: min(100%, 560px);
+    }
+
+    .station-front {
+        gap: 4px;
+        padding: 8px 14px;
+    }
+
+    .station-front .station-icon {
+        width: 26px;
+        height: 26px;
+    }
+
+    .station-back .station-icon {
+        width: 60px;
+        height: 60px;
+    }
+
+    .station-result {
+        gap: 6px;
     }
 }
