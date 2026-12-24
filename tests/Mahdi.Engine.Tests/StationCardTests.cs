@@ -94,7 +94,8 @@ public class StationCardTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(game.State.StationCards.Select(c => c.UsedBefore), Is.EqualTo(new[] { true, false }));
+            Assert.That(game.State.StationCards[0].UsedBefore, Is.True);
+            Assert.That(game.State.StationCards[1].UsedBefore, Is.False);
             Assert.That(game.State.StationCards[1].CardId, Is.Not.EqualTo(game.State.StationCards[0].CardId));
         }
     }
