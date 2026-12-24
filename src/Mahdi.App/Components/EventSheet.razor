@@ -68,6 +68,13 @@
                             <span class="tile-desc">A card brings him in early: Beast Rabban leaves the game</span>
                         </button>
                     }
+                    @if (StationDeck.InPlay(State))
+                    {
+                        <button type="button" class="sheet-tile" data-testid="ev-station" @onclick="() => view = View.Station">
+                            <span class="tile-title">Testing Station taken</span>
+                            <span class="tile-desc">Reveal the token or draw a card</span>
+                        </button>
+                    }
                     <button type="button" class="sheet-tile" data-testid="ev-dice-mode"
                             @onclick="() => Run(new ChangeDiceMode(State.DiceMode == DiceMode.AppRolls ? DiceMode.Physical : DiceMode.AppRolls))">
                         <span class="tile-title">Mode: @(State.DiceMode == DiceMode.AppRolls ? "app-driven" : "player-driven")</span>
@@ -148,6 +155,10 @@
                 </div>
                 break;
 
+            case View.Station:
+                <StationPanel State="State" OnDone="Close" />
+                break;
+
             case View.Victory:
                 <p class="sheet-lead">Did the Atreides reach every score on their Secret Objective?</p>
                 <div class="button-row">
@@ -169,6 +180,7 @@
         Reveal,
         Draw,
         Victory,
+        Station,
     }
 
     private View view = View.Menu;
@@ -194,6 +206,7 @@
         View.Victory => "Atreides victory",
         View.Reveal => "Voluntary reveal",
         View.Draw => "Add Reinforcements",
+        View.Station => "Testing Station taken",
         _ => "Game events",
     };
 
