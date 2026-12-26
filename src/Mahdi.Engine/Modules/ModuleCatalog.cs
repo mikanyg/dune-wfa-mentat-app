@@ -14,7 +14,7 @@ public static class ModuleCatalog
         new(ModuleId.SpacingGuild, "The Spacing Guild", ModuleSource.Expansion, ModuleStatus.NotCompatible),
         new(ModuleId.DesertWar, "Desert War", ModuleSource.Expansion, ModuleStatus.NotCompatible),
         new(ModuleId.EcologicalTestingStations, "Ecological Testing Station cards", ModuleSource.PrintAndPlay, ModuleStatus.Supported),
-        new(ModuleId.OldManOfTheDesert, "Old Man of the Desert", ModuleSource.ExclusiveEdition, ModuleStatus.ComingSoon),
+        new(ModuleId.OldManOfTheDesert, "Old Man of the Desert", ModuleSource.ExclusiveEdition, ModuleStatus.Supported),
         new(ModuleId.PossibleFutures, "Possible Futures", ModuleSource.ExclusiveEdition, ModuleStatus.ComingSoon),
     ];
 

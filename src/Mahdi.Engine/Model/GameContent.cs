@@ -69,6 +69,7 @@ public sealed record LeaderDefinition(
 /// <summary>An Ecological Testing Station card (optional print-and-play module), paraphrased.</summary>
 /// <param name="Note">A clarification for solo play.</param>
 /// <param name="KeepsToken">The station token stays on the board until the End of the Round.</param>
-public sealed record StationCard(string Id, string Name, string Effect, string Note, bool KeepsToken = false);
+/// <param name="PlacesSandworm">The card places a Sandworm, which the Old Man of the Desert can prevent.</param>
+public sealed record StationCard(string Id, string Name, string Effect, string Note, bool KeepsToken = false, bool PlacesSandworm = false);
 
 public sealed record BanDefinition(ImperiumPower Power, string Name, string Title, string Effect, string SoloEffect);

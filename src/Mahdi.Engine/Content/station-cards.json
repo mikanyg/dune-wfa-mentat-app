@@ -10,7 +10,7 @@
     "note": "If neither of them is here, the card has no effect."
   },
   {
-    "id": "sandworm-nest", "name": "Sandworm Nest",
+    "id": "sandworm-nest", "name": "Sandworm Nest", "placesSandworm": true,
     "effect": "Place 1 Sandworm in an adjacent empty Desert Area of your choice.",
     "note": "Empty means that the Area holds no figures and no tokens."
   },

@@ -58,6 +58,7 @@ public sealed class GuidanceBuilder(GameContent content)
             new("Keep the Harkonnen Planning decks (House Harkonnen and Corrino Ally) near the board. The Harkonnens hold no hand of cards."),
             new("Leader cards in play at the start: Baron Harkonnen, Beast Rabban and Captain Aramsham."),
             .. StationSetup(state),
+            .. OldManSetup(state),
         ],
         ["If you can, you choose: whenever several options meet the Harkonnen criteria, pick the one that hurts the Atreides most."],
         "Rulebook pp. 37 and 42");
@@ -73,6 +74,10 @@ public sealed class GuidanceBuilder(GameContent content)
             ? [new("Ecological Testing Station cards: the app draws them for you, so you do not need the printed deck. Place the station tokens as usual.")]
             : [new("Shuffle the 6 Ecological Testing Station cards and place them facedown next to the board.")];
     }
+
+    private static ImmutableArray<GuidanceStep> OldManSetup(GameState state) => OldManRules.InPlay(state)
+        ? [new("Old Man of the Desert: keep his figure in the reserve. Do not take your starting Bene Gesserit token: the Atreides can never gain or use these tokens in this game.")]
+        : [];
 
     /// <summary>The station card that leaves its token on the board is resolved before anything else in this phase.</summary>
     private ImmutableArray<GuidanceStep> StationEndOfRound(GameState state)
@@ -169,8 +174,17 @@ public sealed class GuidanceBuilder(GameContent content)
             ? $" {count} Carryall{Plural(count)} {(count == 1 ? "was" : "were")} placed this round."
             : string.Empty;
 
+        ImmutableArray<HazardSection> oldMan = state is not null && OldManRules.InPlay(state)
+            ? [new HazardSection(
+                "OldMan",
+                "Old Man of the Desert",
+                ["If he is on the board, remove him first and discard all Sandworms in front of you. They can be placed on the board again at once."],
+                [])]
+            : [];
+
         return new DesertHazardsGuidance(
             [
+                .. oldMan,
                 new HazardSection(
                     "Wormsigns",
                     "Wormsigns",
@@ -340,7 +354,7 @@ public sealed class GuidanceBuilder(GameContent content)
             }
         }
 
-        if (content.Supremacy.AtreidesBeneGesseritSteps.Contains(step))
+        if (content.Supremacy.AtreidesBeneGesseritSteps.Contains(step) && !OldManRules.InPlay(state))
         {
             yield return "The Atreides take 1 Bene Gesserit token from the reserve.";
         }
