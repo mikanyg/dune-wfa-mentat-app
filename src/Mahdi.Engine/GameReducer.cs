@@ -367,7 +367,7 @@ public static class GameReducer
         {
             next = EnterLeaders(content, next, LeaderEntry.SupremacyStep, step);
 
-            if (content.Supremacy.AtreidesBeneGesseritSteps.Contains(step))
+            if (content.Supremacy.AtreidesBeneGesseritSteps.Contains(step) && !OldManRules.InPlay(state))
             {
                 next = Notify(next, NoticeKind.Important,
                     $"Supremacy reached step {step}: the Atreides take 1 Bene Gesserit token from the reserve.");

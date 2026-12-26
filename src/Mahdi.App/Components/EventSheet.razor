@@ -75,6 +75,13 @@
                             <span class="tile-desc">Reveal the token or draw a card</span>
                         </button>
                     }
+                    @if (OldManRules.InPlay(State))
+                    {
+                        <button type="button" class="sheet-tile" data-testid="ev-old-man" @onclick="() => view = View.OldMan">
+                            <span class="tile-title">Old Man of the Desert</span>
+                            <span class="tile-desc">Rules help: summon him, move and attack</span>
+                        </button>
+                    }
                     <button type="button" class="sheet-tile" data-testid="ev-dice-mode"
                             @onclick="() => Run(new ChangeDiceMode(State.DiceMode == DiceMode.AppRolls ? DiceMode.Physical : DiceMode.AppRolls))">
                         <span class="tile-title">Mode: @(State.DiceMode == DiceMode.AppRolls ? "app-driven" : "player-driven")</span>
@@ -159,6 +166,10 @@
                 <StationPanel State="State" OnDone="Close" />
                 break;
 
+            case View.OldMan:
+                <OldManPanel />
+                break;
+
             case View.Victory:
                 <p class="sheet-lead">Did the Atreides reach every score on their Secret Objective?</p>
                 <div class="button-row">
@@ -181,6 +192,7 @@
         Draw,
         Victory,
         Station,
+        OldMan,
     }
 
     private View view = View.Menu;
@@ -207,6 +219,7 @@
         View.Reveal => "Voluntary reveal",
         View.Draw => "Add Reinforcements",
         View.Station => "Testing Station taken",
+        View.OldMan => "Old Man of the Desert",
         _ => "Game events",
     };
 

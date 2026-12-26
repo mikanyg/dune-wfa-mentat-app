@@ -8,7 +8,7 @@
 <div class="station-panel" data-testid="station-panel">
     @if (drawn is not null)
     {
-        <StationCardView @key="drawn.Id" Card="drawn" Flip="true" />
+        <StationCardView @key="drawn.Id" Card="drawn" State="State" Flip="true" />
         <div class="station-result">
             @if (!drawn.KeepsToken)
             {
@@ -64,7 +64,7 @@
                 </div>
                 @if (helped is not null)
                 {
-                    <StationCardView Card="helped" />
+                    <StationCardView Card="helped" State="State" />
                 }
             </details>
         }
@@ -82,7 +82,7 @@
                     var card = Session.Content.StationCard(past.CardId);
                     <details @key="past.CardId" data-testid="drawn-@past.CardId">
                         <summary>@card.Name · @(past.UsedBefore ? "used earlier at the table" : $"round {past.Round}")</summary>
-                        <StationCardView Card="card" />
+                        <StationCardView Card="card" State="State" />
                     </details>
                 }
             </section>

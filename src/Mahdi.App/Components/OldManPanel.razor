@@ -1,0 +1,29 @@
+@using Mahdi.Engine.Guidance
+@using Mahdi.Engine.Model
+@inject HelpService Help
+
+@* Rules help for the Old Man of the Desert. Nothing is recorded: he only exists on the board. *@
+<div class="guidance hazards" data-testid="old-man-panel">
+    <ol class="hazard-sections">
+        @foreach (var section in OldManHelp.Sections)
+        {
+            <li class="hazard-section" data-testid="old-man-@section.Key">
+                <h3 class="hazard-title">@section.Title</h3>
+                @foreach (var line in section.Lines)
+                {
+                    <p class="hazard-line">@line</p>
+                }
+                @if (section.Help is { } attack)
+                {
+                    <div class="hazard-foot">
+                        <button type="button" class="term-link hazard-help" data-testid="old-man-hits"
+                                @onclick="() => Help.Show(HelpTopic.DesertHazards, attack.ToString())">
+                            <Icon Name="Icon.IconName.Info" Class="term-icon" />Attack Hits
+                        </button>
+                    </div>
+                }
+            </li>
+        }
+    </ol>
+    <p class="rule-ref">@OldManHelp.RuleReference</p>
+</div>
